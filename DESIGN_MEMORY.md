@@ -1,6 +1,6 @@
 # Ardeno website direction
 
-KO Lanka refresh (22 December 2026): the client launched on kolanka.lk with a new hero, so every link now goes there (not the preview address), and the services stage, phone and colour wall pictures were retaken from the live site. The dot version evens out the photo's tones first, because the new hero is dark and clumped into solid orange.
+KO Lanka refresh (22 December 2026): the user also asked for KO Lanka in the hero fan instead of Wax In The City (Wax stays on /projects and in the founders story). the client launched on kolanka.lk with a new hero, so every link now goes there (not the preview address), and the services stage, phone and colour wall pictures were retaken from the live site. The dot version evens out the photo's tones first, because the new hero is dark and clumped into solid orange.
 
 KO Lanka board (25 November 2026): the user asked for "a grid for them like u did for CHS". BrandBoard.tsx now takes a board (CHS_BOARD, KO_BOARD); KO Lanka closes Selected work after the four cards, mirrored so it is not a copy of the first. Photos, logo and palette tokens come from the client project (Documents\Ardeno Studio\Clients\KO LANKA); the caption says website only, because the logo and photography are KO Lanka's own, and it links to the site since there is no project page.
 
