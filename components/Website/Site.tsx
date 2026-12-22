@@ -12,7 +12,7 @@ import { StickerPlayground } from './StickerPlayground';
 import { cn, navigation } from './utils';
 import { featuredProjects, portfolio } from '../../data/portfolio';
 import { ProjectCard } from './ProjectCard';
-import { BrandBoard, CHS_BOARD } from './BrandBoard';
+import { BrandBoard, CHS_BOARD, KO_BOARD } from './BrandBoard';
 import { ServiceStage, type Service } from './ServiceStage';
 import { DotMorph } from './DotMorph';
 import { useProcessFill } from './processFill';
@@ -145,6 +145,7 @@ function Work() {
     <div className="section-heading"><h2>Independent ideas.<br /><span>Made real.</span></h2><div className="heading-aside"><p>A few of our favourites.<br />Products and websites, made with care.</p><a className="work-all-link" href="/projects"><span className="ul">All projects</span><sup>{String(portfolio.length).padStart(2, '0')}</sup><ArrowUpRight size={18} aria-hidden="true" /></a></div></div>
     <BrandBoard board={CHS_BOARD} />
     <div className="project-grid">{featuredProjects.map(project => <ProjectCard key={project.id} project={project} />)}</div>
+    <BrandBoard board={KO_BOARD} />
     <div className="work-outro"><p>There’s more where these came from.</p><a href="/projects"><span className="ul">Explore all {portfolio.length} projects</span><ArrowUpRight size={18} aria-hidden="true" /></a></div>
   </section>;
 }
@@ -441,7 +442,14 @@ const LOOKS: Record<string, Look> = {
 };
 const BUILT_IDS = ['octane', 'propertylk', 'motormila', 'lankawa', 'dinaya-lk', 'koel-cse', 'serendib-trading', 'ceylon-stories', 'ceylon-hygiene', 'wax-in-the-city'];
 
-// The strip's cards in BUILT_IDS order, each with its look. The founders page story uses them too (StoryWork in Founders.tsx).
+// The strip shows KO Lanka in Wax In The City's place (the user's choice). It has no project page yet, so its card is written here:
+// its own compact wordmark, with shimmer in its royal blue and two tints. Wax keeps its place in the founders page story.
+const KO_LANKA: Built = { id: 'ko-lanka', title: 'KO Lanka', category: 'Handloom House', url: 'https://kolanka.lk/', logo: { src: '/images/logos/ko-lanka-logo.webp', width: 125, height: 38 }, pixels: ['#0000FE', '#5555FE', '#AAAAFE'] };
+function stripPlatforms(): Built[] {
+  return builtPlatforms().map(project => project.id === 'wax-in-the-city' ? KO_LANKA : project);
+}
+
+// The studio's platforms and websites in BUILT_IDS order, each with its look. The founders page story uses them too (StoryWork in Founders.tsx).
 export function builtPlatforms(): Built[] {
   return BUILT_IDS.map(id => PROJECTS.find(project => project.id === id)).filter((project): project is Project => Boolean(project)).map(project => ({ ...project, ...LOOKS[project.id] }));
 }
@@ -461,7 +469,7 @@ export function BuiltCard({ project, className, copy }: { project: Built; classN
 // On phones the cards are two sliding rows instead of the grid (BuiltMarquee.tsx).
 export function BuiltStrip() {
   const phone = usePhoneStrip();
-  const projects = builtPlatforms();
+  const projects = stripPlatforms();
   const intro = <div className="built-intro">
     <h2 className="built-badge" id="built-title">Built by Ardeno</h2>
     <p>A small studio.<br /><strong>With work out in the world.</strong></p>
