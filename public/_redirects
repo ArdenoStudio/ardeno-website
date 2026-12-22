@@ -1,0 +1,15 @@
+# Cloudflare Pages redirects (vercel.json is ignored there). A path with no file and no rule gets dist/404.html.
+/contact /?contact 301
+/contact/ /?contact 301
+/founders.html /founders 301
+/projects/motormila-lk /projects/motormila 301
+/guides/custom-development-vs-website-builders /services/business-websites 301
+/services /#services 301
+/services/ /#services 301
+# The old dark-design pages
+/brand /#about 301
+/brand/ /#about 301
+/case-studies /projects 301
+/case-studies/ /projects 301
+/case-studies/humble-beginnings /founders 301
+/case-studies/humble-beginnings/ /founders 301

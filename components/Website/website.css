@@ -143,6 +143,7 @@ html:has(.ardeno-site){scroll-behavior:smooth}
 .faq-section .section-label-line{display:none}
 .faq-section h2{font-size:clamp(44px,4.4vw,66px)}
 .faq-section>div>p{font-size:13px;margin-top:28px;color:var(--muted)}
+.faq-all{margin-left:28px}
 .faq-list{padding-top:50px}
 .faq-item{border-top:1px solid var(--line)}
 .faq-item:last-child{border-bottom:1px solid var(--line)}

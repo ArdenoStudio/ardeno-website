@@ -1,0 +1,47 @@
+/* The service pages and the FAQ (ServicePages.tsx). They reuse the project pages' hero, chapters and next link (projects.css), the stage
+   (serviceStage.css), the process steps (process.css) and the FAQ list (website.css); this file is only what is their own. */
+.service-hero{padding-bottom:56px}
+.service-kicker{display:flex;align-items:center;gap:9px;margin:0 0 22px;font-size:13px}
+.service-hero h1{max-width:17em;margin:0;font-family:var(--font-display);font-size:clamp(46px,6vw,104px);line-height:1.03;letter-spacing:-.03em;text-wrap:balance}
+.service-hero-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:32px 8%;margin-top:44px;padding-top:28px;border-top:1px solid var(--line)}
+.service-hero-bottom p{max-width:640px;margin:0;font-size:16px;line-height:1.8;color:var(--muted)}
+.service-hero-bottom .site-button{flex:none}
+.service-stage-wrap,.service-fit{width:100%;max-width:1800px;margin:0 auto;padding-inline:4.5%}
+.service-fit{padding-top:100px}
+.service-summary{max-width:28em;margin:0 0 72px;font-family:var(--font-display);font-size:clamp(24px,2.7vw,44px);line-height:1.3;letter-spacing:-.01em;text-wrap:pretty}
+.service-fit-columns{display:grid;grid-template-columns:1fr 1fr;gap:56px 8%}
+.service-fit h2{margin:0 0 8px;font-family:var(--font-display);font-size:27px;line-height:1.2}
+.service-fit ul{margin:0;padding:0;list-style:none}
+.service-fit li{padding:18px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.7;color:var(--muted)}
+.service-fit h2+ul{margin-top:22px}
+.service-fit li:last-child{border-bottom:1px solid var(--line)}
+.service-fit .is-checks li{display:flex;gap:14px;color:var(--ink)}
+.service-fit .is-checks svg{flex:none;margin-top:4px;color:var(--accent)}
+@media(min-width:581px){.service-story .project-story-aside{position:sticky;top:120px;align-self:start}}
+.service-story .project-chapter p+p{margin-top:14px}
+.service-points{display:grid;gap:10px;margin:22px 0 0;padding:0;list-style:none}
+.service-points li{position:relative;padding-left:22px;font-size:15px;line-height:1.7}
+.service-points li::before{content:"";position:absolute;left:0;top:.68em;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.service-process{background:#e9eae4;max-width:none;padding-inline:max(4.5%,calc((100vw - 1638px)/2))}
+.service-process-title{margin:0 0 56px;font-family:var(--font-display);font-size:clamp(44px,5.3vw,86px);font-weight:600;line-height:1.06}
+.service-process-title span{color:var(--muted)}
+.service-process .process-grid{margin:0;padding:0;list-style:none}
+.service-process .step-top>span{background:#e9eae4}
+.service-process .process-step:is([data-step=active],[data-step=done]) .step-top>span{background:var(--accent)}
+.service-process .process-step p{font-size:16px;line-height:1.55;color:var(--ink);text-wrap:pretty}
+@media(min-width:801px){.service-process .process-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:22px}.service-process .process-step p{margin-top:20px}}
+.service-page .faq-section,.faq-page .faq-section{border-top:0}
+.faq-page .faq-section+.faq-section{border-top:1px solid var(--line)}
+.service-page .project-next{border-top:1px solid var(--line)}
+@media(min-width:1800px){.service-stage-wrap,.service-fit{padding-inline:81px}}
+@media(max-width:1100px){.service-stage-wrap,.service-fit{padding-inline:4%}}
+@media(max-width:800px){
+  .service-hero-bottom{flex-direction:column;align-items:flex-start;margin-top:30px}
+  .service-hero-bottom p{font-size:15px}
+  .service-fit{padding-top:70px}
+  .service-summary{margin-bottom:50px}
+  .service-process .process-step{align-items:start}
+  .service-process .process-step p{grid-row:1;margin-top:0;align-self:center}
+}
+@media(max-width:640px){.service-fit-columns{grid-template-columns:1fr;gap:44px}}
+@media(max-width:580px){.service-stage-wrap,.service-fit{padding-inline:6%}.service-hero{padding-bottom:36px}.service-hero h1{font-size:clamp(38px,10.4vw,56px)}}

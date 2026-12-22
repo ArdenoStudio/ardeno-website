@@ -16,8 +16,28 @@
       "permanent": true
     },
     {
+      "source": "/services",
+      "destination": "/#services",
+      "permanent": true
+    },
+    {
+      "source": "/brand",
+      "destination": "/#about",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/humble-beginnings",
+      "destination": "/founders",
+      "permanent": true
+    },
+    {
       "source": "/guides/custom-development-vs-website-builders",
-      "destination": "https://www.ardenostudio.online/services/business-websites",
+      "destination": "https://ardenostudio.com/services/business-websites",
       "permanent": true
     },
     {
@@ -38,7 +58,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com 'sha256-7324Eprc+5R7xgnti5ajgPt4+ta6FsON0dkQtCr7vKs='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com https://static.cloudflareinsights.com 'sha256-7324Eprc+5R7xgnti5ajgPt4+ta6FsON0dkQtCr7vKs='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://challenges.cloudflare.com https://cloudflareinsights.com https://*.sentry.io; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
         },
         {
           "key": "X-Content-Type-Options",
@@ -177,18 +197,6 @@
     {
       "source": "/faq",
       "destination": "/faq/index.html"
-    },
-    {
-      "source": "/brand",
-      "destination": "/brand/index.html"
-    },
-    {
-      "source": "/case-studies",
-      "destination": "/case-studies/index.html"
-    },
-    {
-      "source": "/case-studies/humble-beginnings",
-      "destination": "/case-studies/humble-beginnings/index.html"
     },
     {
       "source": "/projects",

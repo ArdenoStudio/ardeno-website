@@ -33,7 +33,7 @@
         "AI lead assistant"
       ],
       "type": "website",
-      "lastmod": "2026-10-07",
+      "lastmod": "2026-11-25",
       "priority": "1.0",
       "changefreq": "weekly"
     },
@@ -51,7 +51,7 @@
         "Ardeno booking systems"
       ],
       "type": "service",
-      "lastmod": "2026-06-05",
+      "lastmod": "2026-11-25",
       "priority": "0.8",
       "changefreq": "monthly"
     },
@@ -69,7 +69,7 @@
         "Ardeno business websites"
       ],
       "type": "service",
-      "lastmod": "2026-06-05",
+      "lastmod": "2026-11-25",
       "priority": "0.8",
       "changefreq": "monthly"
     },
@@ -87,7 +87,7 @@
         "Ardeno redesign"
       ],
       "type": "service",
-      "lastmod": "2026-06-05",
+      "lastmod": "2026-11-25",
       "priority": "0.7",
       "changefreq": "monthly"
     },
@@ -105,7 +105,7 @@
         "Ardeno AI assistant"
       ],
       "type": "service",
-      "lastmod": "2026-06-05",
+      "lastmod": "2026-11-25",
       "priority": "0.7",
       "changefreq": "monthly"
     },
@@ -141,53 +141,8 @@
         "Ardeno Studio FAQ"
       ],
       "type": "faq",
-      "lastmod": "2026-06-05",
+      "lastmod": "2026-11-25",
       "priority": "0.6",
-      "changefreq": "monthly"
-    },
-    "brand": {
-      "path": "/brand",
-      "title": "Ardeno Studio Brand Identity System",
-      "description": "View Ardeno Studio's persistent identity system, glossy logo renders, primary mark, contrast mark, and dark-first brand direction.",
-      "keywords": [
-        "Ardeno Studio brand",
-        "Ardeno logo",
-        "brand identity Sri Lanka",
-        "visual identity system"
-      ],
-      "type": "website",
-      "lastmod": "2026-06-05",
-      "priority": "0.5",
-      "changefreq": "monthly"
-    },
-    "case-studies": {
-      "path": "/case-studies",
-      "title": "Ardeno Studio Case Studies | Web Design Portfolio",
-      "description": "Explore Ardeno Studio case studies, portfolio builds and proof-led web design work for premium Sri Lankan and global brands.",
-      "keywords": [
-        "Ardeno Studio portfolio",
-        "web design case studies",
-        "Sri Lanka web design portfolio",
-        "custom website projects"
-      ],
-      "type": "collection",
-      "lastmod": "2026-06-05",
-      "priority": "0.8",
-      "changefreq": "monthly"
-    },
-    "cs-humble-beginnings": {
-      "path": "/case-studies/humble-beginnings",
-      "title": "Humble Beginnings | Ardeno Studio Case Study",
-      "description": "A case study on how Ardeno Studio built its own premium web presence, identity, process, portfolio system, and launch-ready foundation from scratch.",
-      "keywords": [
-        "Ardeno Studio case study",
-        "web studio launch case study",
-        "premium website case study",
-        "Sri Lanka design studio"
-      ],
-      "type": "article",
-      "lastmod": "2026-06-05",
-      "priority": "0.7",
       "changefreq": "monthly"
     },
     "founders": {

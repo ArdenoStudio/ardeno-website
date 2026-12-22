@@ -1,10 +1,11 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { Site } from './Site';
 import { openContactSheet } from './ContactSheet';
 import { trackUtmParams } from '../UI/trackUtm';
 import { applySeoToDocument, type SeoRouteKey } from '../../seo';
 import { findProject } from '../../data/portfolio';
 import { ProjectsIndex, ProjectDetail, ProjectNotFound } from './Projects';
+import { NotFound } from './NotFound';
 import './website.css';
 import './navigation.css';
 import './hero.css';
@@ -21,10 +22,23 @@ import './serviceStage.css';
 import './process.css';
 import './builtMarquee.css';
 
+const ServiceDetail = lazy(() => import('./ServicePages').then(module => ({ default: module.ServiceDetail })));
+const FaqPage = lazy(() => import('./ServicePages').then(module => ({ default: module.FaqPage })));
+const SERVICE_ROUTES: Record<string, SeoRouteKey> = {
+  '/services/business-websites': 'service-business-websites',
+  '/services/website-redesign': 'service-website-redesign',
+  '/services/booking-systems': 'service-booking-systems',
+  '/services/ai-lead-assistants': 'service-ai-lead-assistants',
+};
+
 export default function ArdenoWebsite({ pathname = window.location.pathname }: { pathname?: string }) {
   const path = pathname.replace(/\/+$/, '') || '/';
   const isProjects = path === '/projects';
   const isProjectDetail = path.startsWith('/projects/');
+  const serviceRoute = SERVICE_ROUTES[path];
+  const isFaq = path === '/faq';
+  const isHome = path === '/';
+  const missing = !isHome && !isProjects && !isProjectDetail && !serviceRoute && !isFaq;
   const project = isProjectDetail ? findProject(path.slice('/projects/'.length)) : undefined;
   // Most callers pass this straight to onClick, so only strings count as an email or a message starter to prefill.
   // Every contact button pulls down the Let's talk sheet from the header (there is no contact page).
@@ -43,7 +57,12 @@ export default function ArdenoWebsite({ pathname = window.location.pathname }: {
   }, []);
 
   useEffect(() => {
-    applySeoToDocument((isProjects || isProjectDetail ? project ? `project-${project.id}` : 'projects' : 'home') as SeoRouteKey);
+    applySeoToDocument((serviceRoute ?? (isFaq ? 'faq' : isProjects || isProjectDetail ? project ? `project-${project.id}` : 'projects' : 'home')) as SeoRouteKey);
+    if (missing) {
+      document.title = 'Page not found | Ardeno Studio';
+      document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex, follow');
+      document.querySelector('link[rel="canonical"]')?.remove();
+    }
     if (isProjectDetail && !project) {
       document.title = 'Project not found | Ardeno Studio';
       document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex, follow');
@@ -51,6 +70,6 @@ export default function ArdenoWebsite({ pathname = window.location.pathname }: {
   }, [path]);
 
   return <div className="ardeno-site"><div key={path}>
-    {isProjects ? <ProjectsIndex onContact={openContact} /> : isProjectDetail ? project ? <ProjectDetail project={project} onContact={openContact} /> : <ProjectNotFound onContact={openContact} /> : <Site onContact={openContact} />}
+    {isProjects ? <ProjectsIndex onContact={openContact} /> : isProjectDetail ? project ? <ProjectDetail project={project} onContact={openContact} /> : <ProjectNotFound onContact={openContact} /> : serviceRoute || isFaq ? <Suspense fallback={<div className="min-h-dvh bg-[#f4f4f2]" aria-label="Loading" />}>{isFaq ? <FaqPage onContact={openContact} /> : <ServiceDetail key={path} path={path} onContact={openContact} />}</Suspense> : missing ? <NotFound onContact={openContact} /> : <Site onContact={openContact} />}
   </div></div>;
 }

@@ -127,6 +127,7 @@ export function ServiceStage({ services, onContact }: { services: Service[]; onC
   };
 
   const scenes = services.map(service => SCENES[service.short]);
+  const solo = services.length === 1; // on a service's own page: no tabs, and the page itself is the detail
   return <div className="service-stage">
     <div ref={stage} className="stage" style={{ '--x': `${REST}%` } as React.CSSProperties} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       <div className="stage-side stage-thinking">
@@ -143,7 +144,7 @@ export function ServiceStage({ services, onContact }: { services: Service[]; onC
       </div>
       <div className="stage-divider" role="slider" tabIndex={0} aria-label="Drag to compare the thinking with the making" aria-valuemin={3} aria-valuemax={97} aria-valuenow={value} aria-valuetext={`${100 - value}% of the making showing`} onKeyDown={keys}><span><MoveHorizontal size={22} strokeWidth={2} aria-hidden="true" /></span></div>
     </div>
-    <div className="stage-tabs" role="tablist" aria-label="Services" onKeyDown={tabKeys}>
+    {!solo && <><div className="stage-tabs" role="tablist" aria-label="Services" onKeyDown={tabKeys}>
       {services.map((service, i) => <button key={service.short} id={`service-tab-${i}`} type="button" role="tab" className="stage-tab" aria-selected={active === i} aria-controls={`service-panel-${i}`} tabIndex={active === i ? 0 : -1} onClick={() => choose(i)}>
         <span className="stage-tab-number tabular-nums">0{i + 1}</span><span className="stage-tab-name">{service.short}</span>
       </button>)}
@@ -152,8 +153,8 @@ export function ServiceStage({ services, onContact }: { services: Service[]; onC
       {services.map((service, i) => <div key={service.short} id={`service-panel-${i}`} role="tabpanel" aria-labelledby={`service-tab-${i}`} className="stage-detail" data-active={active === i ? '' : undefined} inert={active !== i}>
         <h3>{service.title}</h3>
         <div className="stage-detail-copy"><p>{service.description}</p><p>{service.detail}</p></div>
-        <div className="stage-detail-side"><div className="service-tags">{service.tags.map(tag => <span key={tag}>{tag}</span>)}</div><button type="button" className="text-button" onClick={onContact}><span className="ul">Discuss this service</span><ArrowUpRight size={17} aria-hidden="true" /></button></div>
+        <div className="stage-detail-side"><div className="service-tags">{service.tags.map(tag => <span key={tag}>{tag}</span>)}</div><button type="button" className="text-button" onClick={onContact}><span className="ul">Discuss this service</span><ArrowUpRight size={17} aria-hidden="true" /></button><a className="stage-read" href={service.path}><span className="ul">Read more<span className="sr-only"> about {service.short}</span></span></a></div>
       </div>)}
-    </div>
+    </div></>}
   </div>;
 }

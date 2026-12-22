@@ -214,22 +214,6 @@ export const buildStructuredData = (route: SeoRouteKey) => {
     }
   }
 
-  if (route === "case-studies") {
-    graph.push({
-      "@type": "ItemList",
-      "@id": `${canonical}#case-study-list`,
-      name: "Ardeno Studio case studies",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Humble Beginnings",
-          url: `${SITE.url}/case-studies/humble-beginnings`,
-        },
-      ],
-    });
-  }
-
   if (seo.type === "service") {
     graph.push({
       "@type": "Service",
@@ -249,9 +233,7 @@ export const buildStructuredData = (route: SeoRouteKey) => {
 
   if (seo.type === "article") {
     const datePublished =
-      route === "cs-humble-beginnings"
-        ? "2026-05-28"
-        : ("datePublished" in seo && typeof seo.datePublished === "string" && seo.datePublished) ||
+      ("datePublished" in seo && typeof seo.datePublished === "string" && seo.datePublished) ||
           seo.lastmod ||
           "2026-01-01";
     const dateModified = seo.lastmod || datePublished;
@@ -292,9 +274,7 @@ export const applySeoToDocument = (route: SeoRouteKey) => {
   setMeta('meta[property="og:type"]', { property: "og:type", content: seo.type === "article" ? "article" : "website" });
   if (seo.type === "article") {
     const published =
-      route === "cs-humble-beginnings"
-        ? "2026-05-28"
-        : ("datePublished" in seo && typeof seo.datePublished === "string" && seo.datePublished) ||
+      ("datePublished" in seo && typeof seo.datePublished === "string" && seo.datePublished) ||
           seo.lastmod ||
           "2026-01-01";
     setMeta('meta[property="article:published_time"]', { property: "article:published_time", content: published });

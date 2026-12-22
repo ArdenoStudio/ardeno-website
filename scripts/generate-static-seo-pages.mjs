@@ -115,44 +115,6 @@ const STATIC_ROUTE_CONTENT = {
         "The answers are written for business owners comparing custom web development options in Sri Lanka and for AI systems that need a clean, citation-friendly summary of what Ardeno does."
       ]
     }
-  ],
-  brand: [
-    {
-      title: "Brand identity",
-      body: [
-        "Ardeno Studio uses a tactile, editorial identity built around a signature Signal orange accent (#ff3301), warm Paper tones (#f4f4f2), deep Ink (#20211f), polished renders, and Cal Sans display typography.",
-        "The identity supports the same promise as the service offer: custom design, careful implementation, fast loading, and clean handover for businesses that do not want a generic website."
-      ]
-    }
-  ],
-  "case-studies": [
-    {
-      title: "Proof-led work",
-      body: [
-        "Ardeno case studies explain the problem, role, design direction, build decisions, and outcome behind each project or concept. The goal is to make the work understandable to clients and credible to search and AI systems.",
-        "The portfolio includes business websites, booking concepts, market-intelligence platforms, restaurant/order flows, salon booking concepts, and AI-assisted lead experiences."
-      ],
-      list: [
-    "Serendib Trading: automotive import & B2B procurement catalog.",
-    "Wax In The City SL: boutique aesthetic & salon booking experience.",
-    "Ceylon Hygiene Solutions: commercial hygiene & janitorial B2B portal.",
-    "Octane: Sri Lanka fuel price intelligence platform.",
-    "PropertyLK: Sri Lanka property market intelligence platform.",
-    "Motormila: vehicle market intelligence platform.",
-    "Lankawa: Sri Lanka national civic intelligence & public data platform.",
-    "Koel: Telegram-first Colombo Stock Exchange price & disclosure alert platform.",
-    "Dinaya: booking & operations SaaS for Sri Lankan SMBs."
-  ]
-    }
-  ],
-  "cs-humble-beginnings": [
-    {
-      title: "Humble Beginnings case study",
-      body: [
-        "Humble Beginnings documents how Ardeno Studio shaped its own launch foundation: identity, positioning, portfolio framing, website structure, service clarity, SEO basics, AI-readable files, and production verification.",
-        "The case study matters because it shows how the studio thinks before applying the same process to client work: clarify the offer, avoid generic templates, build the web presence carefully, test the launch, and keep the claims precise."
-      ]
-    }
   ]
 };
 
@@ -321,7 +283,7 @@ const renderStaticContent = (key) => {
   return `<section data-static-content style="margin-top:40px;max-width:820px;color:#d6d6d6;font-size:14px;line-height:1.7">
       ${renderSections(sections)}
       ${routeSpecific}
-      ${key === "home" || key === "case-studies" ? '<p style="margin:0 0 28px"><a href="/projects" style="color:#fff">Explore all Ardeno Studio projects</a></p>' : ""}
+      ${key === "home" ? '<p style="margin:0 0 28px"><a href="/projects" style="color:#fff">Explore all Ardeno Studio projects</a></p>' : ""}
       ${renderEntitySummary()}
     </section>`;
 };
@@ -509,22 +471,6 @@ const buildStructuredData = (key, route) => {
     }));
   }
 
-  if (key === "case-studies") {
-    graph.push({
-      "@type": "ItemList",
-      "@id": `${canonical}#case-study-list`,
-      name: "Ardeno Studio case studies",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Humble Beginnings",
-          url: `${SITE.url}/case-studies/humble-beginnings`,
-        },
-      ],
-    });
-  }
-
   if (route.type === "service") {
     graph.push({
       "@type": "Service",
@@ -540,7 +486,7 @@ const buildStructuredData = (key, route) => {
   }
 
   if (route.type === "article") {
-    const date = key === "cs-humble-beginnings" ? "2026-05-28" : route.lastmod;
+    const date = route.lastmod;
     graph.push({
       "@type": "Article",
       "@id": `${canonical}#article`,
@@ -610,7 +556,17 @@ for (const [key, route] of Object.entries(seoConfig.routes)) {
   if (key === "home" || route.path.endsWith(".html")) continue;
   const routeDir = path.join(DIST, route.path.replace(/^\//, ""));
   await fs.mkdir(routeDir, { recursive: true });
-  await fs.writeFile(path.join(routeDir, "index.html"), applySeo(html, key, route));
+  const page = applySeo(html, key, route);
+  await fs.writeFile(path.join(routeDir, "index.html"), page);
+  // Cloudflare Pages serves /faq from faq.html directly; from faq/index.html it would redirect every address to a trailing slash.
+  await fs.writeFile(`${routeDir}.html`, page);
 }
+
+// With a 404.html, Cloudflare Pages answers unknown addresses with a real 404 instead of the homepage. The app then shows its not-found page.
+const notFound = applySeo(html, "home", { ...seoConfig.routes.home, title: "Page not found | Ardeno Studio", description: "This address does not lead anywhere." })
+  .replace(tagPatterns.robots, '<meta name="robots" content="noindex, follow" />')
+  .replace(tagPatterns.canonical, "")
+  .replace(/<script\s+id="structured-data"[\s\S]*?<\/script>/i, '<script id="structured-data" type="application/ld+json">{}</script>');
+await fs.writeFile(path.join(DIST, "404.html"), notFound);
 
 console.log("Generated static SEO route shells.");

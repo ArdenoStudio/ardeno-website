@@ -54,6 +54,7 @@ a.stage-note:is(:hover,:focus-visible) svg{transform:translate(2px,-2px)}
 .stage-detail-copy p{margin:0 0 12px;font-size:14px;line-height:1.75;color:var(--muted)}
 .stage-detail .service-tags{margin:0 0 14px}
 .stage-detail .text-button{min-height:44px}
+.stage-read{display:inline-flex;align-items:center;min-height:44px;margin-left:24px;font-size:13px}
 
 @media(max-width:1100px){
   .stage{height:clamp(480px,66vw,700px)}
