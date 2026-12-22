@@ -7,7 +7,7 @@ import { useReveal } from './interactions';
 //  - Ceylon Hygiene Solutions opens Selected work: the Clear Care direction ChsBranding.tsx explores on its project page, plus screens of
 //    the live website. It leads to the project page.
 //  - KO Lanka closes it, mirrored: its own logo, photographs and colours (from its site's tokens) and screens of the site Ardeno built.
-//    It has no project page yet, so it leads to the site.
+//    It has no project page yet, so it leads to the site. Only use photographs that are showing on kolanka.lk now.
 // Styles: brandBoard.css (imported in ArdenoWebsite.tsx after website.css).
 
 type Picture = { src: string; alt: string; place?: string; ground?: string; fit?: 'contain' };
@@ -66,8 +66,8 @@ export const KO_BOARD: Board = {
   more: 'Visit the website',
   note: 'Logo and photography are KO Lanka’s own.',
   mirrored: true,
-  card: { src: `${KO}/loom.webp`, alt: 'A weaver’s hands guiding a shuttle across a loom', place: '50% 62%', ground: '#3a1526' },
-  wide: { src: `${KO}/cloth.webp`, alt: 'Folded handloom cloth in red, orange, plum and gold', place: '50% 40%', ground: '#8c1d3c' },
+  card: { src: `${KO}/weaver.webp`, alt: 'A KO Lanka weaver at work at the loom', ground: '#12203f' },
+  wide: { src: `${KO}/saree-cloth.webp`, alt: 'Folds of a handloom saree in pink, violet and green', ground: '#a02a6a' },
   palette: [{ name: 'Royal', hex: '#0000FE' }, { name: 'Madder', hex: '#B3261E' }, { name: 'Turmeric', hex: '#E3A521' }, { name: 'Fuchsia', hex: '#D6336C' }, { name: 'Lagoon', hex: '#127369' }, { name: 'Ink', hex: '#1B1915' }, { name: 'Paper', hex: '#F3ECE0' }],
   statement: { bg: '#0000fe', fg: '#f3ece0', parts: ['Woven', { Icon: Hand, bg: '#e3a521', fg: '#1b1915' }, 'by hand in', { Icon: MapPin, bg: '#f3ece0', fg: '#0000fe' }, 'Kandy'] },
   logo: { src: `${KO}/logo.webp`, width: 760, height: 596, size: '50%', bg: '#f3ece0' },
@@ -76,11 +76,11 @@ export const KO_BOARD: Board = {
     shots: [
       { src: `${KO}/phone.webp`, alt: 'The KO Lanka website on a phone', place: '50% 100%' },
       { src: `${KO}/colours.webp`, alt: 'The wall of colour on the KO Lanka website', place: '0 100%' },
-      { src: `${KO}/dress.webp`, alt: 'A red handloom dress', ground: '#e3a521', fit: 'contain' },
-      { src: `${KO}/yarn.webp`, alt: 'Hanks of dyed yarn on the winding wheels', place: '50% 20%' },
+      { src: `${KO}/red-dress.webp`, alt: 'A red handloom dress on a hanger', ground: '#e3a521', fit: 'contain' },
+      { src: `${KO}/winding-wheels.webp`, alt: 'Hanks of yellow and red yarn on the winding wheels' },
     ],
   },
-  tall: { src: `${KO}/portrait.webp`, alt: 'A woman looking out from behind green, gold and violet handloom cloth', place: '58% 40%', ground: '#1b3a4a' },
+  tall: { src: `${KO}/shawl.webp`, alt: 'A woman in a yellow handloom top with a violet shawl', place: '62% 40%', ground: '#3a2a20' },
   faces: ['Headings', 'Body and interface'],
 };
 
