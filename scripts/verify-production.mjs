@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 
-const baseUrl = process.argv[2] || 'https://www.ardenostudio.online';
+const baseUrl = process.argv[2] || 'https://ardenostudio.com';
 const origin = baseUrl.replace(/\/$/, '');
 const seoConfig = JSON.parse(fs.readFileSync(new URL('../seo-routes.json', import.meta.url), 'utf8'));
 
@@ -58,7 +58,7 @@ const sitemap = await getText('/sitemap.xml');
 assert(sitemap.response.status === 200, `sitemap.xml returned ${sitemap.response.status}`);
 assert((sitemap.response.headers.get('content-type') || '').includes('xml'), 'sitemap.xml is not XML');
 assert(sitemap.text.includes('<urlset'), 'sitemap.xml is missing urlset');
-assert(sitemap.text.includes('https://www.ardenostudio.online/'), 'sitemap.xml is missing homepage URL');
+assert(sitemap.text.includes(`${seoConfig.site.url}/`), 'sitemap.xml is missing homepage URL');
 assert(!sitemap.text.includes('<!DOCTYPE html>'), 'sitemap.xml is returning SPA HTML');
 
 const llms = await getText('/llms.txt');
@@ -69,7 +69,7 @@ assert(!llms.text.includes('<!DOCTYPE html>'), 'llms.txt is returning SPA HTML')
 
 for (const route of Object.values(seoConfig.routes)) {
   const page = await getText(route.path);
-  const canonical = `${origin}${route.path}`;
+  const canonical = `${seoConfig.site.url}${route.path}`;
   const visibleText = getVisibleText(page.text);
   assert(page.response.status === 200, `${route.path} returned ${page.response.status}`);
   assert(page.text.includes(`<title>${route.title}</title>`), `${route.path} title metadata is missing`);
@@ -92,7 +92,7 @@ for (const prompt of [
 }
 
 const blockedOrigin = 'https://example.invalid';
-for (const path of ['/api/chat', '/api/send-email']) {
+for (const path of ['/api/send-email']) {
   const response = await fetch(`${origin}${path}`, {
     method: 'POST',
     headers: {

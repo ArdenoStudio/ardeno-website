@@ -69,7 +69,7 @@ for (const route of Object.values(seoConfig.routes)) {
 }
 
 const robots = await fs.readFile(path.resolve("public/robots.txt"), "utf8");
-assert(robots.includes("Sitemap: https://www.ardenostudio.online/sitemap.xml"), "robots missing sitemap");
+assert(robots.includes(`Sitemap: ${seoConfig.site.url}/sitemap.xml`), "robots missing sitemap");
 assert(robots.includes("User-agent: GPTBot"), "robots missing AI crawler allowlist");
 
 const vercel = JSON.parse(await fs.readFile(path.resolve("vercel.json"), "utf8"));

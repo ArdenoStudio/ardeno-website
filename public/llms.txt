@@ -23,12 +23,9 @@ Ardeno Studio builds premium custom-coded websites and browser-based digital sys
 - [Website Redesign](https://ardenostudio.com/services/website-redesign) - redesigns for existing sites that feel outdated, unclear, slow, hard to use, or weaker than the business.
 - [AI Lead Assistants](https://ardenostudio.com/services/ai-lead-assistants) - secure website AI assistants for visitor questions, lead qualification, and handoff to forms, email, WhatsApp, or booking flows.
 - [All projects](https://ardenostudio.com/projects) - the full portfolio of live websites and Ardeno platforms with individual project details.
-- [Case studies](https://ardenostudio.com/case-studies) - Ardeno Studio portfolio and proof-led project stories.
-- [Humble Beginnings](https://ardenostudio.com/case-studies/humble-beginnings) - case study about Ardeno Studio's own launch and positioning.
 - [Docs](https://ardenostudio.com/docs) - process, services, timelines, pricing approach, terms, privacy, and NDA guidance.
 - [FAQ](https://ardenostudio.com/faq) - answers about pricing, timelines, revisions, ownership, maintenance, redesigns, and scope.
 - [Founders](https://ardenostudio.com/founders) - Suven Seoras and Ovindu Karunaratne.
-- [Brand Identity](https://ardenostudio.com/brand) - Ardeno Studio identity system and logo renders.
 
 ## Dedicated service answers
 

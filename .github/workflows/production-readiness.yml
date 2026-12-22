@@ -12,7 +12,7 @@ on:
       live_url:
         description: "Live URL to verify after deployment"
         required: false
-        default: "https://www.ardenostudio.online"
+        default: "https://ardenostudio.com"
 
 permissions:
   contents: read

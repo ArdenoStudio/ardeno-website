@@ -150,7 +150,7 @@ function Work() {
   </section>;
 }
 
-const services: Service[] = [
+export const services: Service[] = [
   { title: 'Websites with identity.', short: 'Web design & development', description: 'A thoughtful first impression, and everything that comes after it. Custom websites that feel like your brand and make the next step clear.', tags: ['Strategy', 'UI / UX', 'Development', 'SEO'], detail: 'From structure and copy direction to responsive design, development, and launch. Every build is shaped around your business, your visitors, and what you need the website to do.', path: '/services/business-websites' },
   { title: 'A fresh start, done right.', short: 'Website redesign', description: 'Your business has moved forward. Your website should too. We rethink the experience, sharpen the story, and rebuild what’s holding you back.', tags: ['Site audit', 'Design refresh', 'Performance'], detail: 'We review your current site, identify friction, and agree on a focused redesign scope. Existing content and working features are considered before anything is replaced.', path: '/services/website-redesign' },
   { title: 'Less admin. More business.', short: 'Booking & order systems', description: 'Practical products that take care of the everyday. Booking flows, order systems, and tools that make your team’s work easier.', tags: ['Product design', 'Workflows', 'Integrations'], detail: 'Booking, ordering, and internal workflows designed around how your team actually operates. We scope roles, notifications, and integrations with you before the build.', path: '/services/booking-systems' },
@@ -239,7 +239,7 @@ const questions = [
 ];
 
 function FAQ({ onContact }: { onContact: () => void }) {
-  return <section id="questions" className="site-section faq-section"><div><SectionLabel number="05">A few answers</SectionLabel><h2>Before we<br /><em>say hello.</em></h2><p>Something else on your mind?</p><button className="text-button" onClick={onContact}><span className="ul">Just ask us</span><ArrowUpRight size={17} /></button></div><Accordion.Root type="single" collapsible className="faq-list">{questions.map(([question, answer], index) => <Accordion.Item className="faq-item" key={question} value={`question-${index}`}><Accordion.Header><Accordion.Trigger className="faq-trigger"><span className="faq-question">{question}</span><Plus size={19} /></Accordion.Trigger></Accordion.Header><Accordion.Content className="faq-answer"><p>{answer}</p></Accordion.Content></Accordion.Item>)}</Accordion.Root></section>;
+  return <section id="questions" className="site-section faq-section"><div><SectionLabel number="05">A few answers</SectionLabel><h2>Before we<br /><em>say hello.</em></h2><p>Something else on your mind?</p><button className="text-button" onClick={onContact}><span className="ul">Just ask us</span><ArrowUpRight size={17} /></button><a className="text-button faq-all" href="/faq"><span className="ul">All questions</span><ArrowUpRight size={17} aria-hidden="true" /></a></div><Accordion.Root type="single" collapsible className="faq-list">{questions.map(([question, answer], index) => <Accordion.Item className="faq-item" key={question} value={`question-${index}`}><Accordion.Header><Accordion.Trigger className="faq-trigger"><span className="faq-question">{question}</span><Plus size={19} /></Accordion.Trigger></Accordion.Header><Accordion.Content className="faq-answer"><p>{answer}</p></Accordion.Content></Accordion.Item>)}</Accordion.Root></section>;
 }
 
 // The reply promise shown in the contact band. The old home hero and contact modal both say "Reply within 24 hrs" and the AI
@@ -369,7 +369,7 @@ function CopyEmail({ sparks = ['--accent', '--paper'] }: { sparks?: string[] }) 
 type FooterLink = [label: string, href: string, external?: boolean];
 const footerColumns: [heading: string, links: FooterLink[]][] = [
   ['Explore', [['Home', '/'], ['Projects', '/projects'], ['Services', '/#services'], ['Studio', '/#about']]],
-  ['Studio', [['Founders', '/founders'], ['Questions', '/#questions'], ['Contact', CONTACT_HASH]]],
+  ['Studio', [['Founders', '/founders'], ['Questions', '/faq'], ['Contact', CONTACT_HASH]]],
   ['Follow', [['Instagram', 'https://www.instagram.com/ardenostudio/', true], ['LinkedIn', 'https://www.linkedin.com/company/ardentstudiolk', true], ['WhatsApp', 'https://wa.me/94758504424', true]]],
   ['Details', [['Studio docs', '/docs'], ['Back to top', '#top']]],
 ];

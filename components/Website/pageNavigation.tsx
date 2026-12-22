@@ -8,8 +8,9 @@ type PageLocation = { pathname: string; search: string; hash: string; key: strin
 type Destination = { url: URL; key: string; pop: boolean; label: string };
 const routeKey = () => `ardeno-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 const readLocation = (): PageLocation => ({ pathname: window.location.pathname, search: window.location.search, hash: window.location.hash, key: window.history.state?.ardenoKey ?? routeKey() });
-const isPage = (path: string) => path === '/' || path === '/founders' || path === '/projects' || path.startsWith('/projects/') || path === '/docs' || path.startsWith('/docs/');
-const destinationLabel = (path: string) => path === '/founders' ? 'Founders' : path.startsWith('/projects/') ? findProject(path.split('/')[2])?.title ?? 'Projects' : path === '/projects' ? 'All projects' : path.startsWith('/docs') ? 'Studio docs' : 'Home';
+const SERVICE_LABELS: Record<string, string> = { '/services/business-websites': 'Web design & development', '/services/website-redesign': 'Website redesign', '/services/booking-systems': 'Booking & order systems', '/services/ai-lead-assistants': 'AI lead assistants' };
+const isPage = (path: string) => path === '/' || path === '/founders' || path === '/projects' || path.startsWith('/projects/') || path === '/docs' || path.startsWith('/docs/') || path === '/faq' || SERVICE_LABELS[path] !== undefined;
+const destinationLabel = (path: string) => path === '/founders' ? 'Founders' : path.startsWith('/projects/') ? findProject(path.split('/')[2])?.title ?? 'Projects' : path === '/projects' ? 'All projects' : path.startsWith('/docs') ? 'Studio docs' : path === '/faq' ? 'Questions' : SERVICE_LABELS[path] ?? 'Home';
 export const requestPageNavigation = (href: string) => window.dispatchEvent(new CustomEvent('ardeno:navigate', { detail: { href } }));
 // Use Motion's physical spring as the timing curve for the browser's incoming snapshot.
 const [settleDuration, ...settleCurve] = spring({ stiffness: 340, damping: 32, mass: 0.8, keyframes: [0, 1], restDelta: 0.003, restSpeed: 0.03 }).toString().split(' ');
@@ -94,7 +95,7 @@ export function usePageNavigation(enabled = true) {
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       scrollPositions.current.set(current.current.key, window.scrollY);
       const destination = { url, pop, key: pop ? window.history.state?.ardenoKey ?? routeKey() : routeKey(), label: destinationLabel(url.pathname) };
-      const preparePage = url.pathname.startsWith('/docs') ? import('../Docs/DocsPage') : url.pathname === '/founders' ? import('./Founders') : Promise.resolve();
+      const preparePage = url.pathname.startsWith('/docs') ? import('../Docs/DocsPage') : url.pathname === '/founders' ? import('./Founders') : url.pathname.startsWith('/services/') || url.pathname === '/faq' ? import('./ServicePages') : Promise.resolve();
       pending.current = destination;
       setLabel(destination.label);
       // A second click replaces the current transition, including one still preparing its snapshot.

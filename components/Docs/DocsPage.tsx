@@ -273,13 +273,7 @@ const PAGE_CONTENT: Record<string, React.ReactNode> = {
                 ]}
             />
             <a
-                href="/brand"
-                onClick={(e) => {
-                    e.preventDefault();
-                    window.history.pushState({}, '', '/brand');
-                    window.dispatchEvent(new PopStateEvent('popstate'));
-                    window.scrollTo(0, 0);
-                }}
+                href="/projects/ceylon-hygiene#brand-identity"
                 style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -298,7 +292,7 @@ const PAGE_CONTENT: Record<string, React.ReactNode> = {
                     textDecoration: 'none',
                 }}
             >
-                View Identity System <ArrowUpRight size={13} />
+                See an identity we made <ArrowUpRight size={13} />
             </a>
         </div>
     ),
