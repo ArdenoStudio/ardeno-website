@@ -1,11 +1,13 @@
 import React, { useRef, useState } from 'react';
-import { ArrowUpRight, ShieldCheck, SprayCan, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, Hand, MapPin, ShieldCheck, SprayCan, type LucideIcon } from 'lucide-react';
 import { useReveal } from './interactions';
 
 // Featured work on the homepage, as boards of tiles (a photo, palette, typefaces, statement, logo, a strip and a tall photo) with a caption.
 // The tile plan follows the Blent case study the user picked on Pinterest; everything in a board is the client's own.
 //  - Ceylon Hygiene Solutions opens Selected work: the Clear Care direction ChsBranding.tsx explores on its project page, plus screens of
 //    the live website. It leads to the project page.
+//  - KO Lanka closes it, mirrored: its own logo, photographs and colours (from its site's tokens) and screens of the site Ardeno built.
+//    It has no project page yet, so it leads to the site.
 // Styles: brandBoard.css (imported in ArdenoWebsite.tsx after website.css).
 
 type Picture = { src: string; alt: string; place?: string; ground?: string; fit?: 'contain' };
@@ -29,6 +31,7 @@ type Board = {
 };
 
 const CHS = '/images/projects/ceylon-hygiene';
+const KO = '/images/boards/ko-lanka';
 
 export const CHS_BOARD: Board = {
   id: 'ceylon-hygiene',
@@ -53,6 +56,32 @@ export const CHS_BOARD: Board = {
   },
   tall: { src: `${CHS}/people-09-small.webp`, alt: 'Concept: a CHS kit bag with a branded bottle and towel', ground: '#063362' },
   faces: ['Display', 'Supporting type'],
+};
+
+export const KO_BOARD: Board = {
+  id: 'ko-lanka',
+  title: 'KO Lanka',
+  kind: 'Featured work · Website',
+  href: 'https://kolanka.lk/',
+  more: 'Visit the website',
+  note: 'Logo and photography are KO Lanka’s own.',
+  mirrored: true,
+  card: { src: `${KO}/loom.webp`, alt: 'A weaver’s hands guiding a shuttle across a loom', place: '50% 62%', ground: '#3a1526' },
+  wide: { src: `${KO}/cloth.webp`, alt: 'Folded handloom cloth in red, orange, plum and gold', place: '50% 40%', ground: '#8c1d3c' },
+  palette: [{ name: 'Royal', hex: '#0000FE' }, { name: 'Madder', hex: '#B3261E' }, { name: 'Turmeric', hex: '#E3A521' }, { name: 'Fuchsia', hex: '#D6336C' }, { name: 'Lagoon', hex: '#127369' }, { name: 'Ink', hex: '#1B1915' }, { name: 'Paper', hex: '#F3ECE0' }],
+  statement: { bg: '#0000fe', fg: '#f3ece0', parts: ['Woven', { Icon: Hand, bg: '#e3a521', fg: '#1b1915' }, 'by hand in', { Icon: MapPin, bg: '#f3ece0', fg: '#0000fe' }, 'Kandy'] },
+  logo: { src: `${KO}/logo.webp`, width: 760, height: 596, size: '50%', bg: '#f3ece0' },
+  strip: {
+    bg: '#1b1915', columns: '.62fr 1.75fr 1fr 1fr', phoneColumns: '.66fr 1.9fr 1fr',
+    shots: [
+      { src: `${KO}/phone.webp`, alt: 'The KO Lanka website on a phone', place: '50% 100%' },
+      { src: `${KO}/colours.webp`, alt: 'The wall of colour on the KO Lanka website', place: '0 100%' },
+      { src: `${KO}/dress.webp`, alt: 'A red handloom dress', ground: '#e3a521', fit: 'contain' },
+      { src: `${KO}/yarn.webp`, alt: 'Hanks of dyed yarn on the winding wheels', place: '50% 20%' },
+    ],
+  },
+  tall: { src: `${KO}/portrait.webp`, alt: 'A woman looking out from behind green, gold and violet handloom cloth', place: '58% 40%', ground: '#1b3a4a' },
+  faces: ['Headings', 'Body and interface'],
 };
 
 const ALPHABET = ['Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm', 'Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz', '0 1 2 3 4 5 6 7 8 9'];

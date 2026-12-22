@@ -4,18 +4,23 @@ import { PROJECTS, type Project } from '../../data/projects';
 import { burstSparks } from './clickSpark';
 
 // Back-to-front order of the fanned project cards; the last one sits on top. Each opens its case study (/projects/<id>), which links
-// on to the live site.
-const FAN_IDS = ['serendib-trading', 'wax-in-the-city', 'ceylon-hygiene'];
+// on to the live site. KO Lanka has no project page yet, so its card is written here and opens its own site.
+type FanCard = Pick<Project, 'id' | 'title' | 'category' | 'image'> & { url?: string };
+const KO_LANKA: FanCard = { id: 'ko-lanka', title: 'KO Lanka', category: 'Handloom House', image: '/images/services/ko-lanka.webp', url: 'https://kolanka.lk/' };
+const FAN_IDS = ['serendib-trading', 'ko-lanka', 'ceylon-hygiene'];
 // A card is partly covered by the next one, so its name (under the card, clear of the site's own logo) is the short name the studio
 // uses where the full title is long.
 const FAN_LABELS: Record<string, string> = {
   'serendib-trading': 'Serendib',
-  'wax-in-the-city': 'Wax in the City',
   'ceylon-hygiene': 'CHS',
 };
 const FAN_PROJECTS = FAN_IDS
-  .map((id) => PROJECTS.find((project) => project.id === id))
-  .filter((project): project is Project => Boolean(project));
+  .map((id): FanCard | undefined => {
+    if (id === KO_LANKA.id) return KO_LANKA;
+    const project = PROJECTS.find((item) => item.id === id);
+    return project && { id, title: project.title, category: project.category, image: project.image };
+  })
+  .filter((project): project is FanCard => Boolean(project));
 
 function DotLines({ className, svgRef }: { className: string; svgRef?: React.Ref<SVGSVGElement> }) {
   return (
@@ -148,7 +153,7 @@ export function Hero({ onContact }: { onContact: () => void }) {
           <ul className="editorial-fan" aria-label="Platforms and sites we have built">
             {FAN_PROJECTS.map((project) => (
               <li key={project.id}>
-                <a className="editorial-card-link" href={`/projects/${project.id}`} aria-label={`${project.title}, ${project.category}`}>
+                <a className="editorial-card-link" href={project.url ?? `/projects/${project.id}`} {...(project.url ? { target: '_blank', rel: 'noopener noreferrer' } : {})} aria-label={`${project.title}, ${project.category}${project.url ? ' (opens in a new tab)' : ''}`}>
                   <span className="editorial-card"><img src={project.image} alt="" width={1280} height={800} loading="lazy" decoding="async" /></span>
                   <span className="editorial-card-label">{FAN_LABELS[project.id] ?? project.title}<ArrowUpRight size={12} aria-hidden="true" /></span>
                 </a>
