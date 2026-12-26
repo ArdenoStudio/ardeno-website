@@ -16,6 +16,15 @@ npm run video:ko-lanka      # render output/film/ko-lanka-film.mp4
 npm run video:ko-lanka -- --scale=2   # the same in 4K
 ```
 
+The render is about 123 MB, which is more than GitHub accepts. The file in
+`output/film/` is that render compressed once more:
+
+```sh
+ffmpeg -i render.mp4 -c:v libx264 -preset slow -crf 21 -pix_fmt yuv420p \
+  -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
+  -c:a copy -movflags +faststart output/film/ko-lanka-film.mp4
+```
+
 To change the sound, then render again:
 
 ```
