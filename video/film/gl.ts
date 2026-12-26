@@ -40,6 +40,7 @@ export class Program {
         else if (list.length === 3) gl.uniform3fv(at, list);
         else if (list.length === 4) gl.uniform4fv(at, list);
         else if (list.length === 9) gl.uniformMatrix3fv(at, false, list);
+        else if (list.length === 16) gl.uniformMatrix4fv(at, false, list);
       }
     }
   }
