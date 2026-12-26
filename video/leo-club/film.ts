@@ -186,8 +186,11 @@ export class Film {
     const items = [{ name: 'adapt', from: 32.9, w: 25, cx: 0, cz: 1.2 }, ...WATER.map((q, k) => ({ name: q.photo, from: 36 + k, w: k === 1 ? 17.2 : k === 0 ? 27 : 25, cx: [-6, 5, -3, 6][k], cz: [-2, 2, 3, -3][k] }))];
     const now = items.reduce((n, q, k) => (b >= q.from ? k : n), -1); if (now < 0) return [null, null];
     const out = 1 - smooth(AT.earth - 0.2, AT.earth + 0.9, b);
+    // Only two can lie there at once, so the one before is gone by the time the next opens, also where it was wider.
+    const left = 1 - smooth(0.35, 0.9, b - items[now].from);
     const make = (k: number): Sunk => { const q = items[k], p = this.photos[q.name], t = b - q.from; return { tex: p.tex, x: 0, z: 0, w: q.w, h: q.w * p.h / p.w, turn: 0, cx: q.cx, cz: q.cz, radius: easeOut(clamp(t / 1.7)) * 25, show: 0.92 * out }; };
-    return [now ? make(now - 1) : null, make(now)];
+    const last = now ? make(now - 1) : null; if (last) last.show *= left;
+    return [last, make(now)];
   }
 
   // ---------------------------------------------------------------- the small print

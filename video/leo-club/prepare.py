@@ -33,7 +33,7 @@ PHOTOS = {
     'little-stars': ('projects/little-stars-phase-2/photo-01.webp', 0, 42, 1080, 432),
     'message-wall': ('projects/breast-cancer-awareness-program/stall-message-wall.webp', 0, 130, 1080, 1130),
     'pink-hope': ('projects/breast-cancer-awareness-program/stall-team.webp', 0, 112, 1080, 660),
-    'sunshine': ('projects/sunshine/meals-and-water.webp', 0, 90, 1080, 620),
+    'sunshine': ('projects/sunshine/meals-and-water.webp', 0, 114, 1080, 620),
     'pooja-church': ('projects/ashirwadha-pooja-2026-27/photo-01.webp', 0, 115, 1080, 705),
     'pooja-kovil': ('projects/ashirwadha-pooja-2026-27/photo-08.webp', 0, 115, 1080, 705),
     'pooja-group': ('projects/ashirwadha-pooja-2026-27/photo-13.webp', 0, 115, 1080, 705),

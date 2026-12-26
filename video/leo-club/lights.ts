@@ -309,7 +309,9 @@ export class Lights {
 
   private aim(eye: Eye) {
     const fwd = unit(sub(eye.look, eye.pos));
-    let right = unit(cross(fwd, Math.abs(fwd[1]) > 0.999 ? [0, 0, -1] : [0, 1, 0])), up = cross(right, fwd);
+    // Looking straight down there is no level to hold, so on the way there the picture turns, a little at a time, until its top is at -z.
+    const tilt = Math.min(1, Math.max(0, (Math.acos(Math.min(1, Math.abs(fwd[1]))) - 0.03) / 0.57)), turn = Math.atan2(fwd[0], -fwd[2]) * tilt * tilt * (3 - 2 * tilt), level: Vec = [Math.cos(turn), 0, Math.sin(turn)];
+    let right = unit(add(level, fwd, -dot(level, fwd))), up = cross(right, fwd);
     if (eye.roll) { const c = Math.cos(eye.roll), s = Math.sin(eye.roll), r = right; right = add([r[0] * c, r[1] * c, r[2] * c], up, s); up = add([up[0] * c, up[1] * c, up[2] * c], r, -s); }
     this.eye = eye; this.axes = { right, up, fwd };
   }

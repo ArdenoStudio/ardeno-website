@@ -17,6 +17,15 @@ npm run video:leo-club      # render output/film/leo-club-film.mp4
 npm run video:leo-club -- --scale=2   # the same in 4K
 ```
 
+The render is about 103 MB, too much for GitHub to take comfortably. The file in
+`output/film/` is that render compressed once more:
+
+```sh
+ffmpeg -i render.mp4 -c:v libx264 -preset slow -crf 20 -aq-mode 3 -pix_fmt yuv420p \
+  -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
+  -c:a copy -movflags +faststart output/film/leo-club-film.mp4
+```
+
 To change the sound, then render again:
 
 ```
