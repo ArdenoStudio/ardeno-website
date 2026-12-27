@@ -383,7 +383,7 @@ export class Film {
     const spot = (i: number): Lamp => { const p = PL[i]; return { pos: [p.x * 0.55, 11.5, 6], aim: [p.x, F + p.h + 1, 0], wide: i ? 11 : 13, soft: 0.45, colour: scale(TORCH, (i ? 0.6 : 0.68) * smooth(LAND[i] - 0.9, LAND[i] - 0.3, b)), air: i ? 0.5 : 1.3 }; };
     s.world({ lamps: [{ pos: [-3, 9.5, 12], aim: [0, -0.6, 0], wide: 28, soft: 0.6, colour: scale([3.6, 3.0, 2.3], smooth(87.4, 89.4, b) * (0.8 + 0.2 * alive)) }, spot(0), spot(1), spot(2), sweep(0), sweep(1)], low: mix([0.012, 0.004, 0.006], [0.05, 0.02, 0.022], alive), high: mix([0.025, 0.01, 0.013], [0.10, 0.05, 0.045], alive) });
     s.camera(eye, to, 0, 38, 0.02);
-    const count = (i: number) => { const k = bounce(b, LAND[i] + 0.45, 2, 0.45); return k; }, total = Math.round(105 * go(b, 99.5, 102.6, p => 1 - (1 - p) ** 1.6)), dance = (i: number) => (b > last - 0.2 ? Math.abs(Math.sin((b - last) * Math.PI + (i % 2) * Math.PI / 2)) * 0.55 * smooth(last - 0.2, last + 0.3, b) : alive * 0.12 * Math.abs(Math.sin((b + i * 0.5) * Math.PI / 2)));
+    const count = (i: number) => { const k = bounce(b, LAND[i] + 0.45, 2, 0.45); return k; }, total = Math.round(105 * go(b, 99.5, 102.6, p => 1 - (1 - p) ** 1.6)), dance = (i: number) => lerp(alive * 0.12 * Math.abs(Math.sin((b + i * 0.5) * Math.PI / 2)), Math.abs(Math.sin((b - last) * Math.PI + (i % 2) * Math.PI / 2)) * 0.55, smooth(last - 0.2, last + 0.3, b));
     const party = b > 97.5 ? this.confetti(b, 97.5, [0, 1.0, 0.5], 230, 1.15, F) : [], more = b > last ? this.confetti(b, last, [0, 0.5, 0], 200, 1.4, F) : [];
     const things = () => {
       PL.forEach((p, i) => {
