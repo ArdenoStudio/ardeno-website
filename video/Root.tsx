@@ -6,6 +6,8 @@ import * as koLanka from "./ko-lanka/film";
 import { KoLankaFilm } from "./KoLankaFilm";
 import * as leoClub from "./leo-club/film";
 import { LeoClubFilm } from "./LeoClubFilm";
+import * as leoLaunch from "./leo-launch/film";
+import { LeoLaunchFilm } from "./LeoLaunchFilm";
 
 export const RemotionRoot = () => {
   return (
@@ -13,6 +15,7 @@ export const RemotionRoot = () => {
       <Composition id="ArdenoFilm" component={ArdenoFilm} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
       <Composition id="KoLankaFilm" component={KoLankaFilm} durationInFrames={koLanka.FRAMES} fps={koLanka.FPS} width={koLanka.WIDTH} height={koLanka.HEIGHT} />
       <Composition id="LeoClubFilm" component={LeoClubFilm} durationInFrames={leoClub.FRAMES} fps={leoClub.FPS} width={leoClub.WIDTH} height={leoClub.HEIGHT} />
+      <Composition id="LeoLaunchFilm" component={LeoLaunchFilm} durationInFrames={leoLaunch.FRAMES} fps={leoLaunch.FPS} width={leoLaunch.WIDTH} height={leoLaunch.HEIGHT} />
       <Composition
         id="ArdenoWebsiteDemo"
         component={ArdenoWebsiteDemo}
