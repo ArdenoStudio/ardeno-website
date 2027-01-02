@@ -5,7 +5,7 @@
 
 With a voice (see voice.py), the music steps back whenever somebody speaks.
 
-120 beats a minute. The film is about typing a question and getting an answer, so the keyboard is the first drum and the cursor the first
+112.5 beats a minute, so that a beat is 32 frames. The film is about typing a question and getting an answer, so the keyboard is the first drum and the cursor the first
 clock. Four notes run through it: G, C, D and E. The questions only ever get the first three. The E is the answer: it comes when the doors
 open, when "yes" lands, when the button is pressed, and last of all when the address has been read.
 Every time below is in beats and matches film.ts: if a hit moves there, move it here.
@@ -18,9 +18,9 @@ import numpy as np
 from scipy.signal import butter, fftconvolve, lfilter, sosfilt
 
 SR = 48000
-BEAT = 0.5
-LENGTH = 120 * BEAT
-N = int(SR * LENGTH)
+BEAT = 32 / 60
+LENGTH = 128 * BEAT
+N = round(SR * LENGTH)
 rng = np.random.default_rng(436)
 
 dry = np.zeros((2, N + SR * 5))    # drums and effects
@@ -538,85 +538,89 @@ riser(44.2, 45.97, 0.75)
 for k, b in enumerate(every(45, 45.99, 0.125)):
     clap(b, 0.14 + 0.055 * k)
 
-# ------------------------------------------------------------------ 46 to 50: fire, air, water, earth
+# ------------------------------------------------------------------ 46 to 54: fire, air, water, earth, two beats each
 
 
-def fire(b, gain=1.0):
-    for d, n in ((0, 'F2'), (0.25, 'F2'), (0.5, 'A2'), (0.75, 'C3')):
-        bite(b + d, n, 0.24, 1.0 * gain)
-    put(dry, fade(np.tanh(filt(noise(0.5), 'bandpass', (90, 900)) * 1.6), 0.01, 0.35), b, 0.11 * gain, 0, 0.2)
+def fire(b, gain=1.0, full=False):
+    for d, n, long in ((0, 'F2', 0.24), (0.25, 'F2', 0.24), (0.5, 'A2', 0.24), (0.75, 'C3', 0.24)) + (((1.0, 'F2', 0.5), (1.5, 'C3', 0.24), (1.75, 'A2', 0.22)) if full else ()):
+        bite(b + d, n, long, (1.0 if d < 1 else 0.78) * gain)
+    put(dry, fade(np.tanh(filt(noise(0.9 if full else 0.5), 'bandpass', (90, 900)) * 1.6), 0.01, 0.35), b, 0.11 * gain, 0, 0.2)
 
 
-def air(b, gain=1.0):
-    sing(b, 0.92, 'B3 D4 G4 B4 D5', 1.45 * gain, 0.05, 0.3)
+def air(b, gain=1.0, full=False):
+    sing(b, 1.85 if full else 0.92, 'B3 D4 G4 B4 D5', 1.45 * gain, 0.05, 0.3)
     whoosh(b + 0.3, 0.6, 0.7 * gain, 900, 8000, 0.45, 0.8, -0.8)
+    if full:
+        whoosh(b + 1.3, 0.9, 0.45 * gain, 700, 6000, 0.5, -0.8, 0.8)
 
 
-def water(b, gain=1.0):
-    for k, n in enumerate(('A4', 'C5', 'E5', 'G5', 'A5', 'C6', 'E6', 'G6')):
-        pluck(b + k / 9, n, 1.15 * gain, -0.7 + k * 0.2, 0.4, 0.6, 0.4)
+def water(b, gain=1.0, full=False):
+    for k, n in enumerate(('A4', 'C5', 'E5', 'G5', 'A5', 'C6', 'E6', 'G6') + (('E6', 'C6', 'A5', 'G5', 'E5', 'C5') if full else ())):
+        pluck(b + k / (7.5 if full else 9), n, (1.15 if k < 8 else 0.85) * gain, 0.75 * np.sin(-1.2 + k * 0.45), 0.4, 0.6, 0.4)
 
 
-def earth(b, gain=1.0):
-    for d, f in ((0, 62), (0.5, 92), (0.75, 118), (0.875, 118)):
-        tom(b + d, f, 0.85 * gain, 0.3 - d * 0.6)
-    for k, n in enumerate(('G4', 'D5', 'B4', 'D5')):
-        thumb(b + k * 0.25, n, 1.2 * gain, 0.3 - k * 0.2)
+def earth(b, gain=1.0, full=False):
+    for d, f in ((0, 62), (0.5, 92), (0.75, 118), (0.875, 118)) + (((1.0, 62), (1.5, 92), (1.75, 104)) if full else ()):
+        tom(b + d, f, 0.85 * gain, 0.3 - d * 0.3)
+    for k, n in enumerate(('G4', 'D5', 'B4', 'D5') + (('G4', 'B4', 'D5', 'G5') if full else ())):
+        thumb(b + k * 0.25, n, 1.2 * gain, 0.3 - k * 0.1)
 
 
-for b, play, name in ((46, fire, 'F'), (47, air, 'G'), (48, water, 'Am'), (49, earth, 'G')):
+for b, play, name in ((46, fire, 'F'), (48, air, 'G'), (50, water, 'Am'), (52, earth, 'G')):
     enter(b, 0.6)
-    play(b, 0.8)
+    play(b, 0.8, True)
     voicing, root = CHORDS[name]
-    chord(b, 0.95, voicing, 0.45, 1500, 0.01, 0.12, 0.3)
-    sub(b, 0.95, root, 0.9)
+    chord(b, 1.92, voicing, 0.45, 1500, 0.01, 0.15, 0.3)
+    sub(b, 1.9, root, 0.9)
     kick(b, 1.0)
-    kick(b + 0.5, 0.62)
-    clap(b + 0.5, 0.55)
+    kick(b + 1, 0.72)
+    clap(b + 1, 0.50)
+    hat(b + 0.5, 0.5, True)
+    hat(b + 1.5, 0.5, True)
     boom(b, 0.42, 42, 0.9)
-    riffle(b + 0.05, b + 1.0, 26, 0.55)
-riser(48.6, 49.97, 0.7)
+    riffle(b + 0.05, b + 1.3, 32, 0.55)
+riser(52.4, 53.97, 0.7)
 
-# ------------------------------------------------------------------ 50 to 62: who runs it?
+# ------------------------------------------------------------------ 54 to 66: who runs it?
 
-opening(50, 1.2)
-crash(50, 0.9)
-typing(12, 50.4, 51.4, 0.95, 0.1)
-sent(51.75)
-groove(50, 60, 'Am F C G F', notes=0, pads=0.6, chords_=0.95)
-for a, names in ((50, 'A'), (52, 'F'), (54, 'C'), (56, 'G'), (58, 'F')):
+opening(54, 1.2)
+crash(54, 0.9)
+typing(12, 54.4, 55.4, 0.95, 0.1)
+sent(55.75)
+groove(54, 64, 'Am F C G F', notes=0, pads=0.6, chords_=0.95)
+for a, names in ((54, 'A'), (56, 'F'), (58, 'C'), (60, 'G'), (62, 'F')):
     for d in every(0, 2, 0.5):
         bite(a + d + 0.25, names + ('1' if names in 'AFG' else '2'), 0.2, 0.42, 2.2)
     tom(a + 1.5, 96, 0.6, 0.35)
     tom(a + 1.75, 74, 0.7, -0.35)
-whoosh(53.0, 1.3, 0.9, 400, 5200, 0.6, -0.8, 0.6)
-whoosh(56.1, 1.7, 1.15, 420, 7000, 0.55, 0.9, -0.9)             # the ring goes round once
-riffle(54.9, 57.3, 38, 0.60, 0.8, -0.8)
-riffle(57.2, 58.5, 19, 1.10)                                     # and is dealt out flat
+whoosh(57.0, 1.3, 0.9, 400, 5200, 0.6, -0.8, 0.6)
+whoosh(60.1, 1.7, 1.15, 420, 7000, 0.55, 0.9, -0.9)             # the ring goes round once
+riffle(58.9, 61.3, 38, 0.60, 0.8, -0.8)
+riffle(61.2, 62.5, 19, 1.10)                                     # and is dealt out flat
 for k in range(19):
-    pluck(57.2 + 1.3 * k / 18, ('C5', 'E5', 'G5', 'A5', 'C6', 'E6', 'G6')[k % 7], 0.46, -0.8 + 1.6 * k / 18, 0.2, 0.4, 0.2)
+    pluck(61.2 + 1.3 * k / 18, ('C5', 'E5', 'G5', 'A5', 'C6', 'E6', 'G6')[k % 7], 0.46, -0.8 + 1.6 * k / 18, 0.2, 0.4, 0.2)
 for k in range(12):
-    glass(59 + k * 0.0833, ('A5', 'C6', 'E6', 'G6')[k % 4], 0.42 - 0.02 * k, -0.7 + 1.4 * k / 11)
-tune(52, ((0, 'A4', 0.65), (0.75, 'C5', 0.65), (1.5, 'D5', 0.42), (2, 'E5', 1.7)), 0.55, 0.3)
-tune(56, ((0, 'D5', 0.65), (0.75, 'G5', 0.65), (1.5, 'E5', 0.42), (2, 'D5', 0.9), (3, 'C5', 0.9)), 0.55, 0.3)
-chord(60, 1.95, 'G2 D3 C4 G4', 0.8, 2600, 0.05, 0.1, 0.5)
-sub(60, 1.9, 'G1', 0.8)
-for b in (60, 61):
+    glass(63 + k * 0.0833, ('A5', 'C6', 'E6', 'G6')[k % 4], 0.42 - 0.02 * k, -0.7 + 1.4 * k / 11)
+tune(56, ((0, 'A4', 0.65), (0.75, 'C5', 0.65), (1.5, 'D5', 0.42), (2, 'E5', 1.7)), 0.55, 0.3)
+tune(60, ((0, 'D5', 0.65), (0.75, 'G5', 0.65), (1.5, 'E5', 0.42), (2, 'D5', 0.9), (3, 'C5', 0.9)), 0.55, 0.3)
+chord(64, 1.95, 'G2 D3 C4 G4', 0.8, 2600, 0.05, 0.1, 0.5)
+sub(64, 1.9, 'G1', 0.8)
+for b in (64, 65):
     kick(b, 0.7)
 for k in range(8):
-    key(60.9 + k * 0.09, 0.55, 0.1)
-whoosh(61.5, 1.5, 1.1, 500, 7500, 0.75, -0.6, 0.8)
-riser(60.4, 61.97, 0.6)
+    key(64.9 + k * 0.09, 0.55, 0.1)
+whoosh(65.5, 1.5, 1.1, 500, 7500, 0.75, -0.6, 0.8)
+riser(64.4, 65.97, 0.6)
 
-# ------------------------------------------------------------------ 62 to 74: what's new?
+# ------------------------------------------------------------------ 66 to 78: what's new?
 
-opening(62)
-crash(62, 0.5, 3.2)
-typing(11, 62.1, 63, 0.95, 0.1)
-sent(63.35, 'A5', 'C6')
+opening(66)
+crash(66, 0.5, 3.2)
+typing(11, 66.1, 67, 0.95, 0.1)
+sent(67.35, 'A5', 'C6')
 t = T(6.0)
-put(dry, fade(filt(noise(6.0), 'bandpass', (500, 2400)) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.4 * t - 1.0)), 0.6, 1.0), 62, 0.036, np.sin(2 * np.pi * 0.25 * t) * 0.8, 0.4)
-for a, name, choir in ((62, 'F', 'A3 C4 E4 G4'), (64, 'C', 'G3 C4 E4 G4'), (66, 'Dm', 'A3 D4 F4 A4'), (68, 'Am', 'A3 C4 E4 A4'), (70, 'F', 'A3 C4 F4 C5'), (72, 'Gs', 'G3 C4 D4 G4')):
+put(dry, fade(filt(noise(6.0), 'bandpass', (500, 2400)) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.4 * t - 1.0)), 0.6, 1.0), 66, 0.036, np.sin(2 * np.pi * 0.25 * t) * 0.8, 0.4)
+for a, name, choir in ((66, 'F', 'A3 C4 E4 G4'), (68, 'C', 'G3 C4 E4 G4'), (70, 'Dm', 'A3 D4 F4 A4'), (72, 'Am', 'A3 C4 E4 A4'), (74, 'F', 'A3 C4 F4 C5'), (76, 'Gs', 'G3 C4 D4 G4')):
     voicing, root = CHORDS[name]
     sing(a, 1.9, choir, 0.80, 0.14, 0.5)
     chord(a, 1.95, voicing, 0.50, 1700, 0.10, 0.4, 0.5)
@@ -629,28 +633,28 @@ for a, name, choir in ((62, 'F', 'A3 C4 E4 G4'), (64, 'C', 'G3 C4 E4 G4'), (66, 
     for k, d in enumerate(every(0, 2, 0.25)):
         bell(a + d, ARP[name][(k * 3) % 8], 0.52 if k % 4 == 0 else 0.34, 0.7 * np.sin(k * 1.7 + a), 0.3, 0.6, 0.35)
         hat(a + d, 0.50 if k % 4 == 2 else 0.26, False, 0.5 * np.sin(k))
-whoosh(64.3, 1.4, 0.8, 380, 4200, 0.6)
-boom(65, 0.34, 46, 0.7)
-for b in (65.0, 66.2, 67.3, 68.4, 69.6):
+whoosh(68.3, 1.4, 0.8, 380, 4200, 0.6)
+boom(69, 0.34, 46, 0.7)
+for b in (69.0, 70.2, 71.3, 72.4, 73.6):
     paper(b, 1.25)
-tune(68, ((0, 'E5', 0.9), (1, 'G5', 0.9), (2, 'A5', 1.4), (3.5, 'G5', 0.42), (4, 'D5', 1.6)), 0.45, 0.35)
+tune(72, ((0, 'E5', 0.9), (1, 'G5', 0.9), (2, 'A5', 1.4), (3.5, 'G5', 0.42), (4, 'D5', 1.6)), 0.45, 0.35)
 for k in range(16):
-    paper(72.25 + k * 0.10, 0.45 + 0.02 * k, 0.30, rng.uniform(-0.9, 0.9), rng.uniform(-0.9, 0.9))
-whoosh(73.4, 1.4, 1.05, 500, 7500, 0.75, 0.7, -0.7)
-riser(72.4, 73.97, 0.7)
+    paper(76.25 + k * 0.10, 0.45 + 0.02 * k, 0.30, rng.uniform(-0.9, 0.9), rng.uniform(-0.9, 0.9))
+whoosh(77.4, 1.4, 1.05, 500, 7500, 0.75, 0.7, -0.7)
+riser(76.4, 77.97, 0.7)
 
-# ------------------------------------------------------------------ 74 to 90: what do you actually do?
+# ------------------------------------------------------------------ 78 to 98: what do you actually do?
 
-opening(74)
-crash(74, 0.7)
-typing(24, 74.1, 75.5, 0.95, 0.1)
-sent(75.8)
-groove(74, 88, 'C G Am F C G F', notes=1.05, chords_=0.55, pads=0.6)
+opening(78)
+crash(78, 0.7)
+typing(24, 78.1, 79.5, 0.95, 0.1)
+sent(79.8)
+groove(78, 96, 'C G Am C G F Am G F', notes=1.05, chords_=0.55, pads=0.6)
 SMALL = [fade(filt(noise(0.03), 'bandpass', (2500 + 500 * k, 9000)) * np.exp(-T(0.03) / 0.003), 0.0003, 0.008) for k in range(6)]
-for i in range(170):                                             # the sea
-    b = 75 + 13 * rng.random()
+for i in range(220):                                             # the sea
+    b = 79 + 17 * rng.random()
     put(dry, SMALL[i % 6], b, 0.030 + 0.03 * rng.random(), rng.uniform(-0.9, 0.9), 0.35)
-for b, n, more in ((78.2, 'G5', 'G4 D5'), (81.5, 'C6', 'C5 G5'), (85.0, 'D6', 'D5 G5')):     # 12, 47, 436: G, C, D
+for b, n, more in ((84.2, 'G5', 'G4 D5'), (88.2, 'C6', 'C5 G5'), (92.2, 'D6', 'D5 G5')):     # 12, 47, 436: G, C, D
     boom(b, 0.85, 36, 1.8)
     glass(b, n, 1.9, 0)
     glass(b + 0.125, n[:-1] + str(int(n[-1]) + 1), 0.7, 0.4)
@@ -659,36 +663,38 @@ for b, n, more in ((78.2, 'G5', 'G4 D5'), (81.5, 'C6', 'C5 G5'), (85.0, 'D6', 'D
         bell(b, m, 0.9, 0, 1.2)
     x = T(0.8)
     put(dry, fade(np.sin(2 * np.pi * np.cumsum(80 + 260 * (x / 0.8) ** 2 + 30 * np.sin(2 * np.pi * 11 * x)) / SR) * np.sin(np.pi * x / 0.8) ** 1.5), b + 0.05, 0.11, 0, 0.6)
-for a, b in ((80.3, 81.5), (83.75, 85.0)):
+for i in range(12):                                              # the twelve projects stand up, from the middle outwards
+    wood(82.95 + abs(i - 5.5) * 0.13, 700 + 60 * i, 0.5, (i - 5.5) / 7)
+for a, b in ((86.95, 88.2), (90.95, 92.2)):
     whoosh(b - 0.1, (b - a) * BEAT * 1.5, 1.0, 380, 5600, 0.72, -0.5, 0.5)
-whoosh(87.5, 1.4, 0.95, 300, 5200, 0.7)
-riffle(86.2, 88.2, 70, 0.75)
+whoosh(95.1, 1.4, 0.95, 300, 5200, 0.7)
+riffle(93.8, 95.9, 70, 0.75)
 for k in range(24):
-    pluck(86.2 + k / 12, ('C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6', 'G6', 'A6', 'C7', 'D7')[k // 2], 0.36, -0.8 + 1.6 * k / 23, 0.2, 0.4, 0.2)
-chord(88, 1.95, 'G2 D3 C4 F4', 0.85, 2400, 0.03, 0.1, 0.5)
-sub(88, 1.9, 'G1', 0.9)
-for b in (88, 88.75, 89.5):
+    pluck(93.8 + k / 12, ('C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6', 'G6', 'A6', 'C7', 'D7')[k // 2], 0.36, -0.8 + 1.6 * k / 23, 0.2, 0.4, 0.2)
+chord(96, 1.95, 'G2 D3 C4 F4', 0.85, 2400, 0.03, 0.1, 0.5)
+sub(96, 1.9, 'G1', 0.9)
+for b in (96, 96.75, 97.5):
     kick(b, 0.7)
-clap(89, 0.6)
-whoosh(89.7, 1.4, 1.05, 400, 5600, 0.7, 0, 0)
-riffle(89.0, 90.1, 40, 0.6, 0.8, -0.8, False)
-riser(88.4, 89.97, 0.65)
+clap(97, 0.6)
+whoosh(97.7, 1.4, 1.05, 400, 5600, 0.7, 0, 0)
+riffle(97.0, 98.1, 40, 0.6, 0.8, -0.8, False)
+riser(96.4, 97.97, 0.65)
 
-# ------------------------------------------------------------------ 90 to 102: can i join?
+# ------------------------------------------------------------------ 98 to 110: can i join?
 
-opening(90)
-typing(11, 90.1, 90.95, 1.0, 0.1)
-sent(91.25)
-chord(90, 1.3, 'G2 D3 C4', 0.6, 1500, 0.03, 0.05, 0.5)
-sub(90, 1.3, 'G1', 0.8)
+opening(98)
+typing(11, 98.1, 98.95, 1.0, 0.1)
+sent(99.25)
+chord(98, 1.3, 'G2 D3 C4', 0.6, 1500, 0.03, 0.05, 0.5)
+sub(98, 1.3, 'G1', 0.8)
 for i, n in enumerate(('C6', 'D6', 'E6', 'E7')):                  # y e s .
-    glass(91.35 + i * 0.16, n, 1.7 if i < 3 else 1.0, -0.4 + 0.25 * i)
-    tom(91.35 + i * 0.16, 70 + 14 * i, 0.8, -0.4 + 0.25 * i)
-boom(91.5, 1.0, 34, 2.2)
-crash(91.5, 0.8)
-lead(91.67, 'E5', 1.9, 0.9)
-lead(91.67, 'G5', 1.9, 0.45)
-for a, b, name in ((91.5, 93, 'C'), (93, 95, 'G'), (95, 97, 'Am'), (97, 99, 'F'), (99, 101, 'G')):
+    glass(99.35 + i * 0.16, n, 1.7 if i < 3 else 1.0, -0.4 + 0.25 * i)
+    tom(99.35 + i * 0.16, 70 + 14 * i, 0.8, -0.4 + 0.25 * i)
+boom(99.5, 1.0, 34, 2.2)
+crash(99.5, 0.8)
+lead(99.67, 'E5', 1.9, 0.9)
+lead(99.67, 'G5', 1.9, 0.45)
+for a, b, name in ((99.5, 101, 'C'), (101, 103, 'G'), (103, 105, 'Am'), (105, 107, 'F'), (107, 109, 'G')):
     voicing, root = CHORDS[name]
     chord(a, b - a - 0.03, voicing, 0.72, 2200, 0.02, 0.25, 0.4)
     sub(a, b - a - 0.05, root, 0.85)
@@ -699,108 +705,108 @@ for a, b, name in ((91.5, 93, 'C'), (93, 95, 'G'), (95, 97, 'Am'), (97, 99, 'F')
     for d, g in ((0, 1.0), (0.75, 0.8), (1.25, 0.7), (1.5, 0.8)):
         if a + d < b:
             bass(a + d, root, 0.3, 0.9 * g)
-for b in every(92, 101, 1):
+for b in every(100, 109, 1):
     kick(b, 0.92)
     if int(b) % 2:
         clap(b, 0.85)
     tom(b + 0.375, 82, 0.45, 0.4)
     tom(b + 0.75, 70, 0.55, -0.4)
-for b in (93.2, 95.0):
+for b in (101.2, 103.0):
     pluck(b, 'G5', 1.0, 0, 0.3)
     pluck(b + 0.125, 'C6', 1.0, 0, 0.3)
     whoosh(b, 0.5, 0.45, 600, 4600, 0.7)
-whoosh(97.9, 0.9, 0.6, 300, 2600, 0.9, 0.5, -0.4)
-for k, (b, n) in enumerate(((98, 'G4'), (99, 'C5'), (100, 'D5'))):  # one step each
+whoosh(105.9, 0.9, 0.6, 300, 2600, 0.9, 0.5, -0.4)
+for k, (b, n) in enumerate(((106, 'G4'), (107, 'C5'), (108, 'D5'))):  # one step each
     tom(b, 88 + 16 * k, 1.1, -0.5 + 0.5 * k)
     boom(b, 0.45, 46 + 5 * k, 0.8)
     for o in (0, 1):
         pluck(b, n[:-1] + str(int(n[-1]) + o), 1.6 - 0.4 * o, -0.5 + 0.5 * k, 0.5, 0.5, 0.4)
     glass(b, n[:-1] + str(int(n[-1]) + 1), 1.0, -0.5 + 0.5 * k)
-enter(101, 1.4)                                                    # and the button
-boom(101, 0.95, 36, 1.8)
-kick(101, 1.0)
-crash(101, 0.6)
+enter(109, 1.4)                                                    # and the button
+boom(109, 0.95, 36, 1.8)
+kick(109, 1.0)
+crash(109, 0.6)
 for n, g in (('E5', 1.5), ('E6', 1.3), ('G5', 0.8), ('C6', 0.8)):
-    glass(101, n, g, 0.3)
-lead(101, 'E5', 0.95, 0.8)
-chord(101, 0.95, 'C2 G2 E3 C4 G4', 0.95, 3000, 0.01, 0.1, 0.5)
-riser(100.4, 101.97, 0.6)
+    glass(109, n, g, 0.3)
+lead(109, 'E5', 0.95, 0.8)
+chord(109, 0.95, 'C2 G2 E3 C4 G4', 0.95, 3000, 0.01, 0.1, 0.5)
+riser(108.4, 109.97, 0.6)
 
-# ------------------------------------------------------------------ 102 to 108: different strengths, one purpose
+# ------------------------------------------------------------------ 110 to 116: different strengths, one purpose
 
-for b, play in ((102, fire), (102.4, air), (102.8, water), (103.2, earth)):
+for b, play in ((110, fire), (110.4, air), (110.8, water), (111.2, earth)):
     boom(b, 0.50, 40, 0.9)
     kick(b, 0.95)
     play(b, 0.80)
     whoosh(b, 0.5, 0.6, 500, 6000, 0.7)
-chord(102, 1.98, 'F2 C3 A3 C4 G4', 0.7, 1700, 0.02, 0.05, 0.4)
-chord(104, 0.86, 'G2 D3 C4 D4 G4', 0.9, 3200, 0.02, 0.02, 0.4)
-sub(102, 1.95, 'F1', 0.85)
-sub(104, 0.85, 'G1', 0.9)
-for k, b in enumerate(every(104, 104.86, 0.125)):
+chord(110, 1.98, 'F2 C3 A3 C4 G4', 0.7, 1700, 0.02, 0.05, 0.4)
+chord(112, 0.86, 'G2 D3 C4 D4 G4', 0.9, 3200, 0.02, 0.02, 0.4)
+sub(110, 1.95, 'F1', 0.85)
+sub(112, 0.85, 'G1', 0.9)
+for k, b in enumerate(every(112, 112.86, 0.125)):
     clap(b, 0.20 + 0.07 * k)
     tom(b, 70 + 10 * k, 0.6 + 0.05 * k, 0.4 * np.sin(k))
-riser(103, 104.88, 1.1)
-whoosh(104.92, 1.1, 1.1, 400, 7500, 0.94)
+riser(111, 112.88, 1.1)
+whoosh(112.92, 1.1, 1.1, 400, 7500, 0.94)
 
-boom(105, 1.40)
-crash(105, 1.3, 3.2)
-groove(105, 107, 'C G', step=1, notes=0.8)
-for b, play in ((105, air), (105, water), (106, earth), (106, air)):
+boom(113, 1.40)
+crash(113, 1.3, 3.2)
+groove(113, 115, 'C G', step=1, notes=0.8)
+for b, play in ((113, air), (113, water), (114, earth), (114, air)):
     play(b, 0.55)
-tune(105, ((0, 'E5', 0.45), (0.5, 'G5', 0.65), (1.25, 'E5', 0.2), (1.5, 'D5', 0.42)), 0.95, 0.5)
-chord(107, 0.95, 'F2 C3 A3 C4 G4', 0.95, 2800, 0.01, 0.05, 0.4)
-sub(107, 0.95, 'F1', 0.8)
-lead(107, 'C5', 0.42, 0.8)
-lead(107.5, 'D5', 0.42, 0.8)
-kick(107, 0.9)
-kick(107.5, 0.7)
-whoosh(107.98, 1.3, 1.15, 350, 5200, 0.95)
+tune(113, ((0, 'E5', 0.45), (0.5, 'G5', 0.65), (1.25, 'E5', 0.2), (1.5, 'D5', 0.42)), 0.95, 0.5)
+chord(115, 0.95, 'F2 C3 A3 C4 G4', 0.95, 2800, 0.01, 0.05, 0.4)
+sub(115, 0.95, 'F1', 0.8)
+lead(115, 'C5', 0.42, 0.8)
+lead(115.5, 'D5', 0.42, 0.8)
+kick(115, 0.9)
+kick(115.5, 0.7)
+whoosh(115.98, 1.3, 1.15, 350, 5200, 0.95)
 
-# ------------------------------------------------------------------ 108 to 120: the address
+# ------------------------------------------------------------------ 116 to 128: the address
 
-boom(108, 1.15, 36, 2.6)
-enter(108, 0.7)
+boom(116, 1.15, 36, 2.6)
+enter(116, 0.7)
 t = T(5.5)
-put(dry, fade(filt(noise(5.5), 'lowpass', 380), 0.5, 2.0), 108, 0.030, 0, 0.5)
-chord(108, 4.8, 'F2 C3 G3 C4', 0.42, 900, 0.6, 0.6, 0.7)
+put(dry, fade(filt(noise(5.5), 'lowpass', 380), 0.5, 2.0), 116, 0.030, 0, 0.5)
+chord(116, 4.8, 'F2 C3 G3 C4', 0.42, 900, 0.6, 0.6, 0.7)
 for word, start, n in BURSTS:
-    b = 109.3 + start * 0.62
+    b = 117.3 + start * 0.62
     for i, _ in enumerate(word):
         key(b + i * 0.095 * 0.62, 1.15 if i == 0 else 0.85, -0.45 + 0.9 * (start + i * 0.095) / 4.2)
     pluck(b, n, 0.75, -0.3 + 0.6 * start / 4, 0.35, 0.5, 0.35)
-whoosh(112.9, 0.8, 0.6, 500, 5200, 0.75)
+whoosh(120.9, 0.8, 0.6, 500, 5200, 0.75)
 for k in range(9):                                                 # the coin, spinning down
-    b = 113.05 + (k / 8) ** 0.75 * 1.6
+    b = 121.05 + (k / 8) ** 0.75 * 1.6
     glass(b, 'C7' if k % 2 else 'G6', 0.34 - 0.03 * k, 0.4 * (-1) ** k)
-glass(113.05, 'C6', 1.3)
-boom(113.05, 0.55, 40, 1.4)
-pluck(113.6, 'G5', 0.9, -0.1, 0.3, 0.5)
-pluck(113.72, 'C6', 0.9, 0.1, 0.3, 0.5)
-key(114.1, 0.5)
-for a, d, names, low in ((112.8, 2.15, 'F2 C3 A3 C4 G4', 'F1'), (115, 1, 'C3 G3 C4 E4', 'C2'), (116, 1, 'A2 E3 C4 E4 G4', 'A1'), (117, 1, 'G2 D3 B3 D4 G4', 'G1')):
+glass(121.05, 'C6', 1.3)
+boom(121.05, 0.55, 40, 1.4)
+pluck(121.6, 'G5', 0.9, -0.1, 0.3, 0.5)
+pluck(121.72, 'C6', 0.9, 0.1, 0.3, 0.5)
+key(122.1, 0.5)
+for a, d, names, low in ((120.8, 2.15, 'F2 C3 A3 C4 G4', 'F1'), (123, 1, 'C3 G3 C4 E4', 'C2'), (124, 1, 'A2 E3 C4 E4 G4', 'A1'), (125, 1, 'G2 D3 B3 D4 G4', 'G1')):
     chord(a, d - 0.03, names, 0.62, 1800, 0.08, 0.4, 0.6)
     sub(a, d - 0.05, low, 0.7)
-    for k, b in enumerate(every(a + (0.2 if a < 113 else 0), a + d, 0.25)):
-        pluck(b, ARP['F' if a < 113 else 'C' if a == 115 else 'Am' if a == 116 else 'G'][k % 8], 0.36, 0.6 * np.sin(k * 1.9 + a), 0.28, 0.5, 0.3)
-for b in every(114, 118, 1):
-    kick(b, 0.55 + 0.06 * (b - 114))
+    for k, b in enumerate(every(a + (0.2 if a < 121 else 0), a + d, 0.25)):
+        pluck(b, ARP['F' if a < 121 else 'C' if a == 123 else 'Am' if a == 124 else 'G'][k % 8], 0.36, 0.6 * np.sin(k * 1.9 + a), 0.28, 0.5, 0.3)
+for b in every(122, 126, 1):
+    kick(b, 0.55 + 0.06 * (b - 122))
     hat(b + 0.5, 0.6, True)
-clap(115, 0.5)
-clap(117, 0.6)
-for b, n in ((115, 'G4'), (116, 'C5'), (117, 'D5')):                # G, C, D ...
+clap(123, 0.5)
+clap(125, 0.6)
+for b, n in ((123, 'G4'), (124, 'C5'), (125, 'D5')):                # G, C, D ...
     lead(b, n, 0.9, 0.72)
     glass(b, n[:-1] + '6', 0.8)
-riser(116.6, 117.97, 0.5)
-boom(118, 1.0, 33, 2.4)                                             # ... and the E
-crash(118, 0.55, 2.4)
-kick(118, 0.95)
-lead(118, 'E5', 1.6, 0.75, 0.7)
+riser(124.6, 125.97, 0.5)
+boom(126, 1.0, 33, 2.4)                                             # ... and the E
+crash(126, 0.55, 2.4)
+kick(126, 0.95)
+lead(126, 'E5', 1.6, 0.75, 0.7)
 for n, g, side in (('E6', 1.5, 0), ('G5', 0.9, -0.3), ('C6', 0.9, 0.3), ('G6', 0.5, 0.5)):
-    glass(118, n, g, side)
-chord(118, 1.7, 'C2 G2 E3 C4 G4', 0.95, 2800, 0.01, 0.5, 0.7)
-sing(118, 1.5, 'E4 G4 C5', 0.7, 0.05, 0.6)
-wood(119.5, 1318, 0.6)
+    glass(126, n, g, side)
+chord(126, 1.7, 'C2 G2 E3 C4 G4', 0.95, 2800, 0.01, 0.5, 0.7)
+sing(126, 1.5, 'E4 G4 C5', 0.7, 0.05, 0.6)
+wood(127.5, 1318, 0.6)
 
 
 # ------------------------------------------------------------------ the hall, the echo, and the mix
@@ -828,10 +834,10 @@ wet = np.stack([fftconvolve(send[i], hall[i])[: send.shape[1]] for i in range(2)
 
 mix = dry + music + back * 0.8 * duck + 0.60 * wet
 # Breaths, before what matters: the thump, the doors, the four elements, one purpose, and the doors shutting.
-for a, b, floor in ((16.34, 16.395, 0.05), (23.93, 23.995, 0.02), (45.95, 45.995, 0.25), (104.89, 104.995, 0.03), (107.95, 107.998, 0.20)):
+for a, b, floor in ((16.34, 16.395, 0.05), (23.93, 23.995, 0.02), (45.95, 45.995, 0.25), (112.89, 112.995, 0.03), (115.95, 115.998, 0.20)):
     mix = mix * np.interp(full, [a * BEAT - 0.012, a * BEAT, b * BEAT - 0.003, b * BEAT], [1, floor, floor, 1])
 # How loud each act is, next to the others.
-mix = mix * np.interp(full / BEAT, [0, 11.9, 16, 23.9, 24, 39.9, 40, 45.9, 46, 61.9, 62, 73.9, 74, 101.9, 102, 107.9, 108, 114, 118, 120], [1.15, 1.15, 1.1, 1.0, 0.92, 0.92, 1.05, 1.05, 0.95, 0.95, 1.10, 1.10, 0.95, 0.95, 0.95, 0.95, 1.12, 1.12, 1.05, 1.05])
+mix = mix * np.interp(full / BEAT, [0, 11.9, 16, 23.9, 24, 39.9, 40, 45.9, 46, 65.9, 66, 77.9, 78, 109.9, 110, 115.9, 116, 122, 126, 128], [1.15, 1.15, 1.1, 1.0, 0.92, 0.92, 1.05, 1.05, 0.95, 0.95, 1.10, 1.10, 0.95, 0.95, 0.95, 0.95, 1.12, 1.12, 1.05, 1.05])
 
 mix = np.stack([filt(ch, 'highpass', 26) for ch in mix[:, :N]])
 mix += np.stack([0.55 * filt(ch, 'highpass', 2200, 1) for ch in mix])
@@ -840,7 +846,7 @@ if len(sys.argv) > 2:
     voice, rate = soundfile.read(sys.argv[2], always_2d=True)
     assert rate == SR, f'the voice must be {SR} Hz'
     voice = np.pad(voice.mean(1), (0, N))[:N]
-    voice = voice * np.interp(np.arange(N) / SR / BEAT, [45.9, 46, 50.3, 50.5], [1, 1.35, 1.35, 1])   # the four elements are one short word each
+    voice = voice * np.interp(np.arange(N) / SR / BEAT, [45.9, 46, 54, 54.2], [1, 1.35, 1.35, 1])   # the four elements are one short word each
     # Where somebody is speaking: open a moment early, hold through the gaps between words, close slowly.
     step = SR // 100
     on = np.sqrt((voice[: N // step * step].reshape(-1, step) ** 2).mean(1)) > 0.006
@@ -854,7 +860,7 @@ if len(sys.argv) > 2:
     body = np.stack([filt(ch, 'bandpass', (280, 4200), 1) for ch in mix])
     mix = (mix - body * 0.76 * room) * (1 - 0.40 * room)
     near = fftconvolve(np.pad(voice, (0, 0)), hall.mean(0))[:N]
-    mix = mix + 1.95 * voice + 0.05 * near / (np.abs(near).max() + 1e-9)
+    mix = mix + 2.15 * voice + 0.05 * near / (np.abs(near).max() + 1e-9)
 mix = np.tanh(mix) / np.tanh(1.1)
 mix[:, -int(0.7 * SR):] *= np.cos(np.linspace(0, np.pi / 2, int(0.7 * SR))) ** 1.2
 mix *= 10 ** (-3.7 / 20) / np.abs(mix).max()

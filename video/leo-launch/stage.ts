@@ -140,7 +140,7 @@ layout(location=0) in vec2 aQ; uniform mat4 uView, uM; uniform vec4 uBox, uUv; u
 void main(){ vL = aQ*(uBox.xy*2.+.06); vUv = uUv.xy + vec2(aQ.x+.5,.5-aQ.y)*uUv.zw; if (uUv.z > 0.) vL = aQ*uBox.xy*2.; vP = (uM*vec4(vL + vec2(0.,uRise),0.,1.)).xyz; gl_Position = uView*vec4(vP,1.); }`;
 const GLASS_FS = /* glsl */ `
 in vec2 vL, vUv; in vec3 vP;
-uniform mat4 uView, uM; uniform vec4 uBox, uUv, uLook, uTint; uniform float uRise, uGloss, uDim, uMilk; uniform vec2 uSpin; uniform sampler2D uShape, uScene;
+uniform mat4 uView, uM; uniform vec4 uBox, uUv, uLook, uTint; uniform float uRise, uGloss, uDim, uMilk, uCalm, uPixel; uniform vec4 uEdge; uniform vec2 uSpin; uniform sampler2D uShape, uScene;
 ${ENV}
 out vec4 o;
 vec2 seen(vec2 l, float deep){ vec4 q = uView*(uM*vec4(l + vec2(0.,uRise),-deep,1.)); return q.xy/q.w*.5+.5; }
@@ -164,16 +164,22 @@ void main(){
     for (int i=0;i<4;i++){ float t = float(i)*1.5708; vec2 j = vec2(cos(t),sin(t)); j = vec2(j.x*uSpin.x-j.y*uSpin.y, j.x*uSpin.y+j.y*uSpin.x)*uLook.y*(i%2==0?1.:.55); c += textureLod(uScene, seen(vL+bend+j,deep), log2(1.+uLook.y*46.)).rgb*.25; }
   } else {
     float w = uLook.z;
-    c.r = texture(uScene, seen(vL+bend*(1.-w),deep)).r; c.g = texture(uScene, seen(vL+bend,deep)).g; c.b = texture(uScene, seen(vL+bend*(1.+w),deep)).b;
+    if (uCalm > 0.) { c.r = textureLod(uScene, seen(vL+bend*(1.-w),deep), uCalm).r; c.g = textureLod(uScene, seen(vL+bend,deep), uCalm).g; c.b = textureLod(uScene, seen(vL+bend*(1.+w),deep), uCalm).b; }
+    else { c.r = texture(uScene, seen(vL+bend*(1.-w),deep)).r; c.g = texture(uScene, seen(vL+bend,deep)).g; c.b = texture(uScene, seen(vL+bend*(1.+w),deep)).b; }
   }
   c = mix(c*mix(vec3(1.),uTint.rgb,min(1.,uTint.a*2.)), uTint.rgb, max(0.,uTint.a*2.-1.));
   c *= 1. - uDim*smoothstep(.55,1.,s);
-  // Milk in the glass: whiter towards the top and where it is thick, so that a word can be read against a room of its own colour.
-  c = mix(c, vec3(1.), uMilk*(.62+.38*n.y)*(1.-.25*s*s));
+  // A little light held in the glass, more towards the top, so that it always sits brighter than the room it stands in.
+  c = mix(c, vec3(1.), uMilk*(.72+.28*n.y)*(1.-.45*s*s));
+  // What makes the shape: a shade just inside the edge, and right on the edge a thin line of light, brightest where the light comes in and where it leaves.
+  float in_ = d/max(length(vec2(length(dFdx(vL)),length(dFdy(vL))))*.7071,1e-6)/uPixel; vec2 way = n/max(s,1e-3);
+  float lit = abs(dot(way,vec2(-.50,.866))), top = dot(way,vec2(-.50,.866))*.5+.5;
+  c *= 1. - uEdge.y*(smoothstep(0.,uEdge.z*.35,in_)*(1.-smoothstep(uEdge.z*.35,uEdge.z,in_)))*(1.-.45*top);
   // Light that came in at the top left leaves at the bottom right.
   c += (c*.9+uHigh*.12)*pow(max(dot(n,vec2(.55,-.75)),0.),3.)*.9*uGloss;
   float F = .035 + .965*pow(1.-nv,4.);
   c = mix(c, env(reflect(-V,N)), F*uGloss) + env(reflect(-V,N))*0.02*uGloss;
+  c = mix(c, mix(vec3(1.),uHigh,.15)*1.25, uEdge.x*(1.-smoothstep(uEdge.w*.55,uEdge.w,in_))*mix(.36,1.,pow(lit,1.8)));
   o = vec4(c,1.)*a;
 }`;
 
@@ -272,7 +278,9 @@ void main(){
   o = vec4(c + g*.0075,1.);
 }`;
 
-export interface Look { bend: number; frost?: number; spread?: number; deep?: number; tint?: Colour; dense?: number; gloss?: number; dim?: number; bevel?: number; milk?: number }
+export interface Look { bend: number; frost?: number; spread?: number; deep?: number; tint?: Colour; dense?: number; gloss?: number; dim?: number; bevel?: number; milk?: number;
+  calm?: number;      // How soft the things behind a letter are, so that its shape is the sharpest thing there.
+  rim?: number; line?: number; shade?: number; inner?: number } // The line of light on the edge and how wide it is, the shade inside it and how far that reaches, in pixels.
 export interface Written { size: number; colour: Colour; alpha?: number; soft?: number; face?: Face; tracking?: number; each?: (i: number, x: number, w: number) => { dx?: number; dy?: number; dz?: number; s?: number; sx?: number; sy?: number; rz?: number; ry?: number; a?: number; soft?: number } | null }
 
 const FLOATS = 32;
@@ -446,7 +454,7 @@ export class Stage {
   }
   private glass(p: Pose, box: number[], uv: number[], rise: number, l: Look) {
     const { gl } = this; gl.enable(gl.DEPTH_TEST); gl.depthMask(false);
-    this.programs.glass.use({ uView: this.view, ...this.room_(), uM: mat4(p), uBox: box, uUv: uv, uRise: rise, uLook: [l.bend, l.frost ?? 0, (l.spread ?? 0.12) * (1 + 0.5 * this.spread), l.deep ?? 0.3], uTint: [...(l.tint ?? [1, 1, 1]), l.dense ?? 0], uGloss: l.gloss ?? 1, uDim: l.dim ?? 0.35, uMilk: l.milk ?? 0, uSpin: this.spin, uShape: { tex: this.glassy.tex, unit: 1 }, uScene: { tex: this.behind, unit: 0 } });
+    this.programs.glass.use({ uView: this.view, ...this.room_(), uM: mat4(p), uBox: box, uUv: uv, uRise: rise, uLook: [l.bend, l.frost ?? 0, (l.spread ?? 0.12) * (1 + 0.5 * this.spread), l.deep ?? 0.3], uTint: [...(l.tint ?? [1, 1, 1]), l.dense ?? 0], uGloss: l.gloss ?? 1, uDim: l.dim ?? 0.35, uMilk: l.milk ?? 0, uCalm: l.calm ?? 0, uPixel: this.h / HEIGHT, uEdge: [l.rim ?? 0.9, l.shade ?? 0.4, l.inner ?? 16, l.line ?? 3.2], uSpin: this.spin, uShape: { tex: this.glassy.tex, unit: 1 }, uScene: { tex: this.behind, unit: 0 } });
     gl.bindVertexArray(this.quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   glassBox(p: Pose, w: number, h: number, r: number, l: Look) { if (w > 0.001 && h > 0.001) this.glass(p, [w / 2, h / 2, Math.min(r, w / 2, h / 2), l.bevel ?? 0.2], [0, 0, 0, 0], 0, l); }
