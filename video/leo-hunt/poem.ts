@@ -1,0 +1,23 @@
+// The poem, as it is written under the picture. Each word comes with the beat on which it is spoken (measured from the voice), each line with the beat on which it leaves.
+export const POEM: [line: string, spoken: number[], leaves: number][] = [
+  ['’Twas the night of Noctelle, and all through the hall,', [2.4, 3.1, 3.5, 3.9, 4.4, 5.5, 6.4, 6.8, 7.3, 7.7], 9.6],
+  ['there were presents in hiding, some big, and some small.', [10, 10.3, 10.6, 11.2, 11.6, 12.9, 13.3, 13.9, 14.8, 15.2], 16.7],
+  ['The elves sorted everyone into four teams,', [17.5, 17.8, 18.5, 19.5, 20.7, 21.7, 22.4], 24.8],
+  ['all smiling, and fuzzy, and stitched at the seams.', [25.3, 25.7, 26.7, 27.5, 28.4, 29.3, 30.2, 30.4, 30.7], 32.9],
+  ['Then the clock started ticking. The hunting began.', [33.5, 33.9, 34.3, 34.8, 35.7, 37.6, 37.9, 38.5], 40.7],
+  ['You find it.', [41, 41.4, 42], 43],
+  ['You scan it.', [43.2, 43.7, 44.4], 45.5],
+  ['You run while you can!', [46.1, 46.5, 46.9, 47.9, 48.3], 50.6],
+  ['There was fifty in gold, if your team got there first,', [54.6, 54.9, 55.2, 56, 56.4, 57.5, 58.3, 58.6, 59.2, 59.6, 60], 62],
+  ['and some coal.', [62.2, 62.5, 62.9], 64.6],
+  ['Minus five.', [64.9, 65.8], 67.1],
+  ['Which is surely the worst.', [67.3, 67.6, 68, 68.7, 69.4], 70.8],
+  ['Some made you sing carols, and some made you pose,', [71, 71.5, 72, 72.4, 72.9, 74, 75, 75.5, 76.1, 76.4], 78.2],
+  ['till six thirty-nine, when the hunt had to close.', [78.5, 78.9, 79.7, 80.8, 82.1, 82.4, 82.9, 83.3, 83.7], 85.6],
+  ['The Reindeer.', [88.2, 88.5], 90],
+  ['The Snowmen.', [90.2, 90.5], 92.2],
+  ['The hall came alive,', [92.5, 92.8, 93.3, 93.9], 96.3],
+  ['when the Elves took it all, with a hundred and five!', [96.7, 97, 97.2, 97.8, 98.4, 98.7, 99.3, 100, 100.2, 100.8, 101.3], 103.8],
+  ['Merry Christmas to all,', [105.5, 106.1, 107, 107.8], 110.1],
+  ['and to all, a good hunt.', [110.4, 110.7, 111, 112.4, 112.6, 113], 115.6],
+];

@@ -20,7 +20,12 @@
     "deploy:production": "powershell -ExecutionPolicy Bypass -File scripts/deploy-production.ps1",
     "video:studio": "remotion studio video/index.ts",
     "video:still": "remotion still video/index.ts ArdenoWebsiteDemo --frame=300 --scale=0.25 public/demo-video/preview.png --overwrite",
-    "video:render": "remotion render video/index.ts ArdenoWebsiteDemo public/demo-video/ardeno-studio-demo.mp4 --codec=h264 --overwrite"
+    "video:render": "remotion render video/index.ts ArdenoWebsiteDemo public/demo-video/ardeno-studio-demo.mp4 --codec=h264 --overwrite",
+    "video:film": "remotion render video/index.ts ArdenoFilm output/film/ardeno-film.mp4 --codec=h264 --crf=15 --image-format=png --color-space=bt709 --audio-bitrate=320k --gl=angle --overwrite",
+    "video:ko-lanka": "remotion render video/index.ts KoLankaFilm output/film/ko-lanka-film.mp4 --codec=h264 --crf=15 --image-format=png --color-space=bt709 --audio-bitrate=320k --gl=angle --overwrite",
+    "video:leo-club": "remotion render video/index.ts LeoClubFilm output/film/leo-club-film.mp4 --codec=h264 --crf=15 --image-format=png --color-space=bt709 --audio-bitrate=320k --gl=angle --overwrite",
+    "video:leo-launch": "remotion render video/index.ts LeoLaunchFilm output/film/leo-launch-film.mp4 --codec=h264 --crf=15 --image-format=png --color-space=bt709 --audio-bitrate=320k --gl=angle --overwrite",
+    "video:leo-hunt": "remotion render video/index.ts LeoHuntFilm output/film/leo-hunt-film.mp4 --codec=h264 --crf=15 --image-format=png --color-space=bt709 --audio-bitrate=320k --gl=angle --overwrite"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -38,6 +43,8 @@
     "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
     "@remotion/cli": "^4.0.464",
     "@types/node": "^22.14.0",
     "@vitejs/plugin-react": "^5.0.0",
