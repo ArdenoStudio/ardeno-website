@@ -114,7 +114,7 @@ export class Film {
 
   render(frame: number, samples = BUSY.some(([from, to]) => frame / PER_BEAT >= from && frame / PER_BEAT < to) ? 14 : 8) {
     const s = this.stage, b0 = frame / PER_BEAT, need = new Set<number>();
-    for (const b of [b0, b0 + 0.02]) {
+    for (const b of [b0 - 0.02, b0, b0 + 0.02]) { // the blur reaches a little to both sides, and a render can start on any frame
       if (b < 26.4 || b > 114.5) need.add(ROOM.paper);
       if (b >= 23.9 && b < 116.1) { const r = roomAt(b); need.add(r.now); need.add(r.before); }
       if (b >= 109.9 && b < 116.1) for (const id of [2, 3, 4, 5]) need.add(id);
@@ -301,10 +301,10 @@ export class Film {
         s.look(true); s.clearDepth(); // the wall may swell, but never through the word
         for (const g of spots.sort((m, n) => m.pose[11] - n.pose[11])) s.glassLetter(g.ch, g.pose, HELLO);
       }
-      const say = go(b, 27.1, 28.1, easeOut) * (1 - go(b, 33, 33.6)); if (say > 0) {
+      const say = go(b, 27, 28.1, easeOut) * (1 - go(b, 33, 33.7, sink)); if (say > 0) {
         const text = 'the new home of the Leo Club of ESOFT Uni Colombo', w = s.width(text, 0.54) + 1.1;
-        s.camera([0, 0, 12], [0, 0, 0]); s.clearDepth(); const pill = at(0, -3.72 - (1 - say) * 0.6, 0);
-        s.look(true); s.glassBox(pill, w, 1.02, 0.51, { bend: 0.3, frost: 0.20, deep: 0.3, bevel: 0.24, tint: hex('#101013'), dense: 0.70 * say, dim: 0.1 }); s.write(text, mul(pill, at(0, -0.18, 0.02)), { size: 0.54, colour: WHITE, alpha: smooth(0.3, 0.9, say) });
+        s.camera([0, 0, 12], [0, 0, 0]); s.clearDepth(); const pill = at(0, -3.72 - (1 - say) * 1.75, 0); // up from under the picture, and down again
+        s.look(true); s.glassBox(pill, w, 1.02, 0.51, { bend: 0.3, frost: 0.20, deep: 0.3, bevel: 0.24, tint: hex('#101013'), dense: 0.70, dim: 0.1 }); s.write(text, mul(pill, at(0, -0.18, 0.02)), { size: 0.54, colour: WHITE });
         s.camera(eye, to);
       }
     }
@@ -428,7 +428,7 @@ export class Film {
       // For the last number the sea stands up and becomes a wall: each photograph once.
       const place = (k - first) * 23 + i, wallRow = Math.floor(place / 28), wallCol = place % 28 + (wallRow === 13 ? (28 - 383 % 28) / 2 : 0), up = place < 383 ? go(b, 93.8 + (1 - wallRow / 14) * 0.5 + n * 0.25, 95.3 + (1 - wallRow / 14) * 0.5 + n * 0.25) : 0;
       let px = lerp(x, (wallCol - 13.5) * 1.03, up), py = lerp(y, 5.35 - wallRow * 0.79, up) + Math.sin(up * Math.PI) * 1.4, pz = lerp(z, stops[2] - 5.5, up);
-      const falling = drop * (0.6 + n * 0.8); py -= falling * 15; px += 0; 
+      const falling = drop * (0.6 + n * 0.8); py -= falling * 27; 
       const clear = 1 - fog; if (clear <= 0.01 || pz > eye[2] - 0.6) continue;
       list.push({ pose: pose(px, py, pz, lerp(-Math.PI / 2 + Math.atan(tx), 0, up) - falling * (n - 0.3) * 2, 0, lerp(ty * -0.5, 0, up) + falling * (n - 0.5), 1), w: lerp(1.8, 0.98, up), h: lerp(1.44, 0.735, up), r: lerp(0.10, 0.06, up), d: 0.05, front: CELL(16, 24, id), alpha: 1, tint: blend(blend([1, 1, 1], [0.62, 0.90, 1.2], 0.22 * (1 - up)), blueNear.map(v => v * 0.6), fog * 0.85), gloss: 0.25 * (1 - up), soft: 0.1 });
     }
@@ -451,9 +451,9 @@ export class Film {
     });
     s.camera([0, 0, 12], [0, 0, 0]); s.clearDepth();
     numbers.forEach(([, hit, label], i) => {
-      const p = go(b, hit - 0.1, hit + 0.8, easeOut) * (1 - go(b, i < 2 ? hit + 2.6 : 96.7, i < 2 ? hit + 3.1 : 97.3)); if (p <= 0) return;
-      const w = s.width(label, 0.62) + 1.0, pill = at(0, -3.62 - (1 - p) * 0.8, 0);
-      s.look(true); s.glassBox(pill, w, 1.12, 0.56, { bend: 0.3, frost: 0.3 * p, deep: 0.3, bevel: 0.26, tint: hex('#0a448c'), dense: 0.80, dim: 0.1, rim: 1 }); s.write(label, mul(pill, at(0, -0.2, 0.02)), { size: 0.62, colour: WHITE, alpha: smooth(0.3, 0.9, p) });
+      const p = go(b, hit - 0.1, hit + 0.8, easeOut) * (1 - go(b, i < 2 ? hit + 2.5 : 96.7, i < 2 ? hit + 3.15 : 97.35, sink)); if (p <= 0) return;
+      const w = s.width(label, 0.62) + 1.0, pill = at(0, -3.62 - (1 - p) * 1.9, 0);
+      s.look(true); s.glassBox(pill, w, 1.12, 0.56, { bend: 0.3, frost: 0.3, deep: 0.3, bevel: 0.26, tint: hex('#0a448c'), dense: 0.80, dim: 0.1, rim: 1 }); s.write(label, mul(pill, at(0, -0.2, 0.02)), { size: 0.62, colour: WHITE });
     });
   }
 
