@@ -22,26 +22,28 @@ from scipy.signal import butter, resample_poly, sosfilt
 
 SR, BEAT, LENGTH = 48000, 32 / 60, 128 * 32 / 60
 
-WHO = ('A woman in her late twenties with a warm, mid-to-low pitched voice and a neutral international English accent. She is chatting to a friend: '
-       'relaxed, sincere, unhurried, with little pauses and a gentle smile. Understated, never an announcer.')
-SAMPLE = 'Everyone asks us the same things. What do you do? Who runs it? Can I join? So we put every answer in one place. Come and have a look.'
+WHO = ('A warm, expressive young woman in her mid twenties with a rich, medium-low pitched voice and a clear, neutral international English accent. She truly '
+       'loves her club and it shows: smiling, lively and heartfelt, emphasising the words that matter, with natural rises and falls and little bursts of '
+       'excitement. Conversational and caring. Never shrill, never bored.')
+SAMPLE = ("Oh, you have to see this! Everyone asks us the same things. What do you do? Who runs it? Can I join? Yes! Of course you can! So, we put every answer "
+          "in one place. Come on in, we can't wait to meet you!")
 
 # One breath to a group: (starts on beat, must be over by, what is said).
 SCRIPT = {
-    'a': [(5.0, 11.4, 'Everyone asks us the same things.'), (12.2, 16.4, 'So, we put every answer in one place.')],
-    'b': [(24.9, 35.0, 'Say hello, to the new home of the Leo Club, of E-soft, Uni, Colombo.')],     # spelled the way it is said
-    'c': [(39.7, 45.7, 'Pick your element, and the whole place changes with you.')],
-    'd': [(46.15, 47.9, 'Fire.'), (48.15, 49.9, 'Air.'), (50.15, 51.9, 'Water.'), (52.15, 53.9, 'Earth.')],
-    'e': [(56.0, 59.4, 'Meet the people who run it.'), (59.8, 61.8, 'Every name.'), (62.1, 64.6, 'Every face.')],
-    'f': [(68.9, 74.5, 'Read our magazine, cover to cover.')],
-    'g': [(79.95, 82.0, "See what we've done."), (82.2, 87.6, "As of now, that's twelve projects,"), (88.35, 91.8, 'forty-seven people supported,'),
-          (92.4, 97.6, 'and four hundred and thirty-six photos.')],
-    'h': [(99.5, 100.9, 'Yes!'), (101.1, 102.9, 'Any faculty.'), (103.0, 105.7, 'No experience needed.'), (105.9, 109.6, 'Three steps, to becoming a Leo.')],
-    'i': [(110.3, 112.6, 'Different strengths.'), (113.0, 115.0, 'One purpose.'), (115.4, 119.4, 'And now, one address.')],
-    'j': [(121.2, 124.0, 'Come on in.')],
+    'a': [(5.0, 11.4, 'Everyone asks us the same things!'), (12.2, 16.4, 'So, we put every answer in one place!')],
+    'b': [(24.9, 35.0, 'Say hello to the new home, of the Leo Club, of E-soft, Yoo-nee, Colombo!')],     # spelled the way it is said
+    'c': [(39.7, 45.7, 'Pick your element, and the whole place changes with you!')],
+    'd': [(46.15, 47.9, 'Fire!'), (48.15, 49.9, 'Air!'), (50.15, 51.85, 'Water!'), (51.95, 53.9, 'And earth!')],
+    'e': [(56.0, 59.4, 'Meet the people who run it!'), (59.8, 61.8, 'Every name!'), (62.1, 64.6, 'Every face!')],
+    'f': [(68.9, 74.5, 'Read our magazine, cover to cover!')],
+    'g': [(79.6, 82.0, "See what we've done!"), (82.1, 87.6, "As of now, that's twelve projects,"), (88.35, 91.8, 'forty-seven people supported,'),
+          (92.4, 97.6, 'and four hundred and thirty-six photos!')],
+    'h': [(99.5, 101.2, 'Yes, you can!'), (101.25, 103.0, 'Any faculty!'), (103.1, 105.7, 'No experience needed!'), (105.9, 109.6, 'Three steps, to becoming a Leo!')],
+    'i': [(110.3, 112.6, 'Different strengths.'), (113.0, 115.0, 'One purpose.'), (115.4, 119.4, 'And now, one address!')],
+    'j': [(121.2, 124.0, 'Come on in!')],
 }
 TOGETHER = ['ab', 'cd', 'ef', 'g', 'hi', 'j']   # how many to say at once: more is quicker and needs more memory
-KEEP = {'b': 1, 'd': 2}                          # takes to use whatever the listening says: the unhurried ones of the club's name and the elements
+KEEP = {}                                        # a take to use whatever the listening says, such as {'b': 1}
 
 
 def record(folder, takes=3):
@@ -51,9 +53,9 @@ def record(folder, takes=3):
     os.makedirs(folder, exist_ok=True)
     sample = os.path.join(folder, 'sample.wav')
     if not os.path.exists(sample):
-        torch.manual_seed(11)
+        torch.manual_seed(7)
         model = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign', device_map='cpu', dtype=torch.bfloat16)
-        sound, rate = model.generate_voice_design(text=SAMPLE, language='English', instruct=WHO, max_new_tokens=230)
+        sound, rate = model.generate_voice_design(text=SAMPLE, language='English', instruct=WHO, max_new_tokens=240)
         sf.write(sample, sound[0], rate)
         del model
     model = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-Base', device_map='cpu', dtype=torch.bfloat16)
@@ -84,11 +86,11 @@ def polish(x):
     """Up close: no rumble, a little warmth and air, and only as much evening out as it takes to be heard over music."""
     x = sosfilt(butter(2, 75, 'highpass', fs=SR, output='sos'), x)
     band = lambda order, f, kind: sosfilt(butter(order, f, kind, fs=SR, output='sos'), x)
-    x = x + 0.10 * band(1, (110, 260), 'bandpass') + 0.30 * band(1, (2200, 5200), 'bandpass') + 0.65 * band(1, 5200, 'highpass')
+    x = x + 0.10 * band(1, (110, 260), 'bandpass') + 0.35 * band(1, (2200, 5200), 'bandpass') + 1.10 * band(1, 5200, 'highpass')
     x = x / np.sqrt((x[np.abs(x) > np.abs(x).max() * 0.05] ** 2).mean()) * 0.13
     size = int(0.09 * SR)
     level = np.sqrt(np.convolve(x ** 2, np.hanning(size) / np.hanning(size).sum(), 'same')) + 1e-5
-    x = x * np.minimum(3, (0.16 / np.maximum(level, 0.02)) ** 0.28)
+    x = x * np.minimum(3, (0.16 / np.maximum(level, 0.02)) ** 0.18)   # no more than this, or the feeling goes
     return x / np.sqrt((x[level > 0.03] ** 2).mean()) * 0.13
 
 
@@ -104,7 +106,10 @@ def listen(ears, x):
 
 
 def split(x, words, lines):
-    """Cut one breath into its lines, in the quietest place before each line's first word. None if a line cannot be found."""
+    """Cut one breath into its lines, in the middle of the longest silence around each line's first word. None if a line cannot be found."""
+    size = int(0.02 * SR)
+    loud = np.sqrt(np.convolve(x ** 2, np.ones(size) / size, 'same'))
+    quiet = loud < loud.max() * 0.03
     cuts, i = [0], 1
     for _, _, line in lines[1:]:
         first = plain(line.split()[0])
@@ -112,10 +117,10 @@ def split(x, words, lines):
             i += 1
         if i >= len(words):
             return None
-        a, b = int((words[i - 1][2] - 0.10) * SR), int((words[i][1] + 0.10) * SR)
-        size = int(0.03 * SR)
-        loud = np.convolve(x[a:b] ** 2, np.ones(size) / size, 'same')
-        cuts.append(a + int(np.argmin(loud)))
+        a, b = int((words[i - 1][1] + words[i - 1][2]) / 2 * SR), int((words[i][1] + words[i][2]) / 2 * SR)
+        edges = np.flatnonzero(np.diff(np.concatenate([[0], quiet[a:b].astype(int), [0]])))       # where each silence starts and ends
+        gaps = [(q - p, a + (p + q) // 2) for p, q in zip(edges[::2], edges[1::2])]
+        cuts.append(max(gaps)[1] if gaps else a + int(np.argmin(loud[a:b])))
         i += 1
     return [x[p:q] for p, q in zip(cuts, cuts[1:] + [len(x)])]
 

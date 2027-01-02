@@ -846,7 +846,7 @@ if len(sys.argv) > 2:
     voice, rate = soundfile.read(sys.argv[2], always_2d=True)
     assert rate == SR, f'the voice must be {SR} Hz'
     voice = np.pad(voice.mean(1), (0, N))[:N]
-    voice = voice * np.interp(np.arange(N) / SR / BEAT, [45.9, 46, 54, 54.2], [1, 1.35, 1.35, 1])   # the four elements are one short word each
+    voice = voice * np.interp(np.arange(N) / SR / BEAT, [45.9, 46, 54, 54.2], [1, 1.5, 1.5, 1])   # the four elements are one short word each
     # Where somebody is speaking: open a moment early, hold through the gaps between words, close slowly.
     step = SR // 100
     on = np.sqrt((voice[: N // step * step].reshape(-1, step) ** 2).mean(1)) > 0.006
